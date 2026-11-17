@@ -1,5 +1,5 @@
-#ifndef CVX_TEST_H
-#define CVX_TEST_H
+#ifndef CVXT_TEST_H
+#define CVXT_TEST_H
 
 #include <stdio.h>
 
@@ -26,7 +26,7 @@ struct cvxt_result
 /* ---- macros ---- */
 
 /* Record a failed check without aborting. */
-#define CVXCHECK(t, cond) \
+#define CVXTEST(t, cond) \
     do \
     { \
         (t)->total_checks++; \
@@ -38,7 +38,7 @@ struct cvxt_result
     } while (0)
 
 /* Run a test function, print PASS / FAIL, update counters. */
-#define CVXRUN(t, fn) \
+#define CVXT_RUN(t, fn) \
     do \
     { \
         (t)->current = #fn; \
@@ -64,7 +64,7 @@ struct cvxt_result
     } while (0)
 
 /* Print a summary line and return a cvxt_result with passed and failed counts. */
-#define CVXSUMMARY(t) \
+#define CVXT_SUMMARY(t) \
     (printf("  %d/%d passed", (t)->passed, (t)->total), \
      (t)->empty ? printf(", %d empty", (t)->empty) : 0, \
      (t)->failed ? printf(", %d failed", (t)->failed) : 0, printf("\n"), \
@@ -77,21 +77,21 @@ struct cvxt_result
 #define CVX_FOR_EACH(t, ...) __VA_OPT__(CVX_EVAL(CVX_FOR_EACH_HELPER(t, __VA_ARGS__)))
 
 #define CVX_FOR_EACH_HELPER(t, current, ...) \
-    CVXRUN(&(t), current); \
+    CVXT_RUN(&(t), current); \
     __VA_OPT__(CVX_FOR_EACH_AGAIN CVX_PARENS(t, __VA_ARGS__))
 
 #define CVX_FOR_EACH_AGAIN() CVX_FOR_EACH_HELPER
 
-#define CVXSUITE(name, ...) \
+#define CVXT_SUITE(name, ...) \
     struct cvxt_result name(void) \
     { \
         struct cvxt_test t = { 0 }; \
         printf("  %s:\n", #name); \
         CVX_FOR_EACH(t, __VA_ARGS__) \
-        return CVXSUMMARY(&t); \
+        return CVXT_SUMMARY(&t); \
     }
 
-#define CVXMAIN(name, ...) \
+#define CVXT_MAIN(name, ...) \
     int main(void) \
     { \
         printf("\nTests for %s\n", #name); \
@@ -114,4 +114,4 @@ struct cvxt_result
         return total_failed != 0; \
     }
 
-#endif /* CVX_TEST_H */
+#endif /* CVXT_TEST_H */
