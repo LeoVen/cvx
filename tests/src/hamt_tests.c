@@ -10,6 +10,7 @@
 // TODO:
 // leaks check using vtabs for k and v
 // -clone
+// -delete
 
 static struct HAMTVtabK int_vtabk = {
     .comp = compare_void_as_int,

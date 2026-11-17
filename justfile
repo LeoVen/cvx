@@ -33,12 +33,12 @@ generate-docs:
 
 # run the container tests against the code generated from tests/config.json
 test:
-	cmake -S . -B cmake-build -DCVX_SANITIZE=ON -DCVX_COVERAGE=OFF
+	cmake -S . -B cmake-build -DCVX_SANITIZE=ON
 	cmake --build cmake-build
 	ctest --test-dir cmake-build --output-on-failure
 
 coverage:
-	cmake -S . -B cmake-cov -DCVX_SANITIZE=OFF -DCVX_COVERAGE=ON
+	cmake -S . -B cmake-cov -DCVX_COVERAGE=ON
 	cmake --build cmake-cov
 	ctest --test-dir cmake-cov --output-on-failure
 	# TODO: this is MacOS only
