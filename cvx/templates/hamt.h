@@ -4,6 +4,10 @@
  * @brief Hash Array Mapped Trie
  * @version 0.0.1
  *
+ * TODO:
+ * - clone
+ * - remove by key
+ * - iterator (maybe a stack-based one? since depth is up to N, I can stack allocate an array)
  */
 
 #include "cvx/fallback.h"

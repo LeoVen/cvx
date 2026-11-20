@@ -18,7 +18,8 @@ endif()
 
 option(CVX_BENCH "Build for release or benchmarks" OFF)
 if(CVX_BENCH)
-    add_compile_options(-O3 -march=native -flto -DNDEBUG -fno-plt)
+    add_compile_options(-O3 -march=native -DNDEBUG -fno-plt)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
 endif()
 
 if(CVX_BENCH AND (CVX_SANITIZE OR CVX_COVERAGE))
@@ -26,5 +27,9 @@ if(CVX_BENCH AND (CVX_SANITIZE OR CVX_COVERAGE))
 endif()
 
 include(cmake/cvx.cmake)
-add_subdirectory(tests)
+if(CVX_BENCH)
+    add_subdirectory(benchmark)
+else()
+    add_subdirectory(tests)
+endif()
 

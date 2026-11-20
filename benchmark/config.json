@@ -1,0 +1,20 @@
+{
+  "out_dir": {
+    "headers": "includes",
+    "sources": "src"
+  },
+  "instantiations": [
+    {
+      "template": "hamt",
+      "key_type": "int32_t",
+      "value_type": "int32_t",
+      "struct_name": "HAMT",
+      "prefix": "hamt",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "hamt"
+    }
+  ]
+}

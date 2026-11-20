@@ -51,3 +51,8 @@ coverage:
 	ctest --test-dir cmake-cov --output-on-failure
 	gcovr --root . --gcov-executable "{{gcov}}" --filter cmake-cov/tests/generated/src/ --html-details cmake-cov/coverage.html
 
+benchmark bench_binary:
+	cmake -S . -B cmake-bench -DCVX_BENCH=ON
+	cmake --build cmake-bench
+	time ./cmake-bench/benchmark/{{bench_binary}}
+
