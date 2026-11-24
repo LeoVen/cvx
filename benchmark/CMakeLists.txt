@@ -3,7 +3,7 @@ cvx_generate(cvxb_generated ${CMAKE_CURRENT_SOURCE_DIR}/config.json)
 add_library(cvxb STATIC
     src/cvxb_bench.c
     src/cvxb_random.c
-    src/cvxb_util.c
+    src/cvxb_funcs.c
 )
 target_include_directories(cvxb PUBLIC
     include

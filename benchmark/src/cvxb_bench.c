@@ -1,87 +1,50 @@
 #include "cvxb_bench.h"
-#include "cvxb_util.h"
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <time.h>
 
-struct cvxb_result cvxb_loop(struct cvxb_bench *bench, size_t samples, const char *stage);
+static const size_t W = 20;
 
-const size_t W = 20;
+static void cvxb_print_progress(size_t current, size_t total, size_t bar_width, const char *text)
+{
+    if (total == 0)
+        return;
+    if (current > total)
+        current = total;
+
+    double ratio = (double)current / (double)total;
+    size_t filled = (size_t)(ratio * (double)bar_width);
+
+    printf("\r[");
+    for (size_t i = 0; i < bar_width; i++)
+    {
+        if (i < filled)
+        {
+            putchar('=');
+        }
+        else if (i == filled && current < total)
+        {
+            putchar('>');
+        }
+        else
+        {
+            putchar(' ');
+        }
+    }
+    printf("] %3d%% (%zu/%zu) %s", (int)(ratio * 100.0), current, total, text);
+    fflush(stdout);
+}
+
+static void cvxb_print_clear_progress(void)
+{
+    printf("\r%*s\r", 80, "");
+    fflush(stdout);
+}
 
 void cvxb_do_nothing(void *ptr)
 {
     __asm__ volatile("" : : "r"(ptr), "m"(ptr) : "memory");
-}
-
-struct cvxb_result cvxb_loop(struct cvxb_bench *bench, size_t samples, const char *stage)
-{
-    struct cvxb_result result = { 0 };
-    uint64_t min = UINT64_MAX, max = 0;
-    double total = 0;
-    bool setup_in_loop = true;
-    void *state;
-
-    if (bench->one_time_setup)
-    {
-        state = bench->setup(bench->items, bench->iters);
-        setup_in_loop = false;
-    }
-
-    for (size_t i = 0; i < samples; i++)
-    {
-        if (setup_in_loop)
-            state = bench->setup(bench->items, bench->iters);
-
-        uint64_t nanos1 = cvxb_clock_now();
-        bench->run(state, bench->iters);
-        uint64_t nanos2 = cvxb_clock_now();
-
-        uint64_t diff = nanos2 - nanos1;
-        total += diff;
-        if (diff < min)
-            min = diff;
-        if (diff > max)
-            max = diff;
-
-        if (setup_in_loop)
-            bench->teardown(state);
-
-        cvxb_print_progress(i + 1, samples, W, stage);
-    }
-
-    if (bench->one_time_setup)
-        bench->teardown(state);
-
-    cvxb_print_clear_progress();
-
-    result.name = bench->name;
-    result.avg = (total / (double)samples) / (double)bench->iters;
-    result.min = (double)min / (double)bench->iters;
-    result.max = (double)max / (double)bench->iters;
-
-    return result;
-}
-
-struct cvxb_result cvxb_bench(struct cvxb_bench *bench)
-{
-    /// TODO: have a -D define or a confidence-based sampling
-    size_t samples = 1000;
-
-    printf("[ BENCH %s]\n", bench->name);
-
-    cvxb_loop(bench, bench->warmup, "WARMUP");
-    struct cvxb_result result = cvxb_loop(bench, samples, "SAMPLING");
-
-    cvxb_print_result(&result);
-
-    return result;
-}
-
-void cvxb_print_result(struct cvxb_result *result)
-{
-    printf("  | avg: %f\n", result->avg);
-    printf("  | min: %f\n", result->min);
-    printf("  | max: %f\n", result->max);
 }
 
 uint64_t cvxb_clock_now(void)
@@ -89,4 +52,59 @@ uint64_t cvxb_clock_now(void)
     struct timespec tp;
     clock_gettime(CLOCK_MONOTONIC, &tp);
     return (uint64_t)tp.tv_sec * (uint64_t)1000000000 + (uint64_t)tp.tv_nsec;
+}
+
+bool cvxb_next(struct cvxb_bench *b)
+{
+    if (b->current < b->warmup)
+        cvxb_print_progress(b->current, b->warmup, W, "WARMUP");
+    else
+        cvxb_print_progress(b->current - b->warmup, b->samples, W, "SAMPLING");
+
+    return b->current < b->warmup + b->samples;
+}
+
+bool cvxb_start(struct cvxb_bench *b)
+{
+    b->start = cvxb_clock_now();
+    return true;
+}
+
+bool cvxb_stop(struct cvxb_bench *b)
+{
+    uint64_t diff = cvxb_clock_now() - b->start;
+
+    if (b->current >= b->warmup)
+    {
+        b->total += diff;
+        if (diff < b->min)
+            b->min = diff;
+        if (diff > b->max)
+            b->max = diff;
+    }
+
+    b->current++;
+    return false;
+}
+
+void cvxb_run(void (*fn)(struct cvxb_bench *), const char *name, const size_t *items, size_t count)
+{
+    for (size_t i = 0; i < count; i++)
+    {
+        struct cvxb_bench b = {
+            .name = name,
+            .items = items[i],
+            .iters = CVXB_ITERS,
+            .warmup = CVXB_WARMUP,
+            .samples = CVXB_SAMPLES,
+            .min = UINT64_MAX,
+        };
+
+        fn(&b);
+        cvxb_print_clear_progress();
+
+        double iters = (double)b.iters;
+        printf("    %-32s items %-9zu avg %8.2f  min %8.2f  max %8.2f\n", b.name, b.items,
+               b.total / (double)b.samples / iters, (double)b.min / iters, (double)b.max / iters);
+    }
 }

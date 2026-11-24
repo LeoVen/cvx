@@ -6,36 +6,93 @@
 #include <stdint.h>
 #include <stdio.h>
 
-struct cvxb_bench;
-struct cvxb_result;
+/* ---- config ---- */
+
+/* Operations each benchmark performs per timed sample. */
+#ifndef CVXB_ITERS
+#define CVXB_ITERS 100000
+#endif
+/* Untimed samples run before measuring. */
+#ifndef CVXB_WARMUP
+#define CVXB_WARMUP 200
+#endif
+/* Timed samples. */
+#ifndef CVXB_SAMPLES
+#define CVXB_SAMPLES 1000
+#endif
+
+/* ---- state ---- */
 
 struct cvxb_bench
 {
     const char *name;
-    /// How many operations should run per sample
-    size_t iters;
-    /// Initial items to be added to the container before running
+    /* Items in the container before the timed operations */
     size_t items;
-    /// How many iterations before the real count starts
+    /* Operations performed per sample, the loop inside CVXB_TIME must run exactly this many */
+    size_t iters;
     size_t warmup;
-    /// If *run does not modify the state, setup and teardown is ran only once
-    bool one_time_setup;
-    void *(*setup)(size_t items, size_t iters);
-    void (*run)(void *state, size_t iters);
-    void (*teardown)(void *state);
-};
-
-struct cvxb_result
-{
-    const char *name;
-    double avg;
-    double min;
-    double max;
+    size_t samples;
+    /* Samples finished so far, including warmup */
+    size_t current;
+    uint64_t start;
+    uint64_t min;
+    uint64_t max;
+    double total;
 };
 
 void cvxb_do_nothing(void *ptr);
-struct cvxb_result cvxb_bench(struct cvxb_bench *bench);
-void cvxb_print_result(struct cvxb_result *result);
 uint64_t cvxb_clock_now(void);
+
+bool cvxb_next(struct cvxb_bench *b);
+bool cvxb_start(struct cvxb_bench *b);
+bool cvxb_stop(struct cvxb_bench *b);
+void cvxb_run(void (*fn)(struct cvxb_bench *), const char *name, const size_t *items,
+              size_t count);
+
+/* ---- macros ---- */
+
+/* Repeat the body for every warmup and timed sample. Setup that must not be timed goes here. */
+#define CVXB_LOOP(b) while (cvxb_next(b))
+
+/* Time the body as one sample. Must run exactly once per CVXB_LOOP iteration. */
+#define CVXB_TIME(b) for (bool cvxb_timing_ = cvxb_start(b); cvxb_timing_; cvxb_timing_ = cvxb_stop(b))
+
+#define CVXB_UNPAREN(...) __VA_ARGS__
+
+#define CVXB_EVAL(...) CVXB_EVAL4(CVXB_EVAL4(CVXB_EVAL4(CVXB_EVAL4(__VA_ARGS__))))
+#define CVXB_EVAL4(...) __VA_ARGS__
+#define CVXB_PARENS ()
+
+#define CVXB_FOR_EACH(items, count, ...) \
+    __VA_OPT__(CVXB_EVAL(CVXB_FOR_EACH_HELPER(items, count, __VA_ARGS__)))
+
+#define CVXB_FOR_EACH_HELPER(items, count, current, ...) \
+    cvxb_run(current, #current, items, count); \
+    __VA_OPT__(CVXB_FOR_EACH_AGAIN CVXB_PARENS(items, count, __VA_ARGS__))
+
+#define CVXB_FOR_EACH_AGAIN() CVXB_FOR_EACH_HELPER
+
+/* Run every benchmark once per item count, items is a parenthesized list: (0, 1000, 100000) */
+#define CVXB_SUITE(name, items, ...) \
+    void name(void) \
+    { \
+        const size_t cvxb_items[] = { CVXB_UNPAREN items }; \
+        const size_t cvxb_count = sizeof(cvxb_items) / sizeof(cvxb_items[0]); \
+        printf("  %s:\n", #name); \
+        CVXB_FOR_EACH(cvxb_items, cvxb_count, __VA_ARGS__) \
+    }
+
+#define CVXB_MAIN(name, ...) \
+    int main(void) \
+    { \
+        printf("\nBenchmarks for %s (ns/op)\n", #name); \
+        void (*suites[])(void) = { \
+            __VA_ARGS__, \
+        }; \
+        size_t count = sizeof(suites) / sizeof(suites[0]); \
+        for (size_t i = 0; i < count; i++) \
+            suites[i](); \
+        return 0; \
+    }
 
 #endif /* CVXB_BENCH_H */

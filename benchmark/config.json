@@ -15,6 +15,38 @@
         "struct": "PascalCase"
       },
       "file_name": "hamt"
+    },
+    {
+      "template": "hashtable",
+      "key_type": "int32_t",
+      "value_type": "int32_t",
+      "struct_name": "HashMapOA",
+      "prefix": "hmoa",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "hashmapoa",
+      "options": {
+        "kind": "map",
+        "collision": "open_addressing"
+      }
+    },
+    {
+      "template": "hashtable",
+      "key_type": "int32_t",
+      "value_type": "int32_t",
+      "struct_name": "HashMapSC",
+      "prefix": "hmsc",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "hashmapsc",
+      "options": {
+        "kind": "map",
+        "collision": "separate_chaining"
+      }
     }
   ]
 }
