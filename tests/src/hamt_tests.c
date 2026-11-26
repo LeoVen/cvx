@@ -836,6 +836,6 @@ CVXT_MAIN(HAMT,
     cvx_hamt_tests_upsert,
     cvx_hamt_tests_remove,
     cvx_hamt_tests_get,
-    cvx_hamt_alloc
+    cvx_hamt_alloc,
 )
 // clang-format on

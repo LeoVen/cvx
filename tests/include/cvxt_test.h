@@ -95,9 +95,7 @@ struct cvxt_result
     int main(void) \
     { \
         printf("\nTests for %s\n", #name); \
-        struct cvxt_result (*tests[])(void) = { \
-            __VA_ARGS__, \
-        }; \
+        struct cvxt_result (*tests[])(void) = { __VA_ARGS__ }; \
         size_t count = sizeof(tests) / sizeof(tests[0]); \
         int total_passed = 0; \
         int total_failed = 0; \
