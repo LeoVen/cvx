@@ -1,0 +1,14 @@
+name	file	key	value	version	variants	options
+BTree		1	1		map,set	
+Binary Heap	binary_heap.h	0	1	0.0.1		
+Bitset		0	0			
+Bloom Filter		0	0			
+Circular Buffer	circular_buffer.h	0	1	0.0.1		
+Dynamic Array	dynamic_array.h	0	1	0.0.1		
+Hash Array-Mapped Trie	hamt.h	1	1	0.0.1		
+Hashtable	hashtable.h	1	1	0.0.1	map,set	collision
+Linked List	linked_list.h	0	1	0.0.1	single,double	
+MinMax Heap		0	1			
+Segment Tree	segment_tree.h	0	1	0.0.1		
+Skiplist		1	1			
+Tree		1	1		map,set	avl,rbt
