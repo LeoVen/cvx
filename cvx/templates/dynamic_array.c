@@ -31,7 +31,7 @@ void FUNC(_drop)(struct CVX_SNAME *self)
             for (size_t i = 0; i < self->count; i++)
                 self->vtabv->drop(&self->buffer[i]);
         }
-        free(self->buffer);
+        cvx_free(self->buffer);
         self->buffer = NULL;
     }
 
@@ -406,13 +406,13 @@ static bool FUNC(__assert_buffer)(struct CVX_SNAME *self, size_t capacity)
 {
     if (!self->buffer)
     {
-        self->buffer = malloc(sizeof(CVX_VAL) * capacity);
+        self->buffer = cvx_malloc(sizeof(CVX_VAL) * capacity);
         if (!self->buffer)
             return false;
     }
     else
     {
-        CVX_VAL *new_buffer = realloc(self->buffer, sizeof(CVX_VAL) * capacity);
+        CVX_VAL *new_buffer = cvx_realloc(self->buffer, sizeof(CVX_VAL) * capacity);
         if (!new_buffer)
             return false;
         self->buffer = new_buffer;
@@ -428,13 +428,13 @@ enum cvx_flags FUNC(_shrink)(struct CVX_SNAME *self)
 
     if (self->count == 0)
     {
-        free(self->buffer);
+        cvx_free(self->buffer);
         self->buffer = NULL;
         self->capacity = 0;
         return CVX_FLAG_OK;
     }
 
-    CVX_VAL *new_buffer = realloc(self->buffer, sizeof(CVX_VAL) * self->count);
+    CVX_VAL *new_buffer = cvx_realloc(self->buffer, sizeof(CVX_VAL) * self->count);
     if (!new_buffer)
         return CVX_FLAG_ALLOC;
 

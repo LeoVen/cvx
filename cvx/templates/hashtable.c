@@ -294,7 +294,7 @@ static bool FUNC(__key_exists)(struct CVX_SNAME *self, CVX_KEY key)
 static enum cvx_flags FUNC(__init_buffer)(struct CVX_SNAME *self, size_t capacity)
 {
     size_t cap = FUNC(__next_prime)(capacity);
-    struct NODE **buckets = malloc(sizeof(struct NODE *) * cap);
+    struct NODE **buckets = cvx_malloc(sizeof(struct NODE *) * cap);
     if (!buckets)
         return CVX_FLAG_ALLOC;
 
@@ -323,12 +323,12 @@ static void FUNC(__drop_buffer)(struct CVX_SNAME *self)
             if (self->vtabv && self->vtabv->drop)
                 self->vtabv->drop(&node->val);
 #endif
-            free(node);
+            cvx_free(node);
             node = next;
         }
     }
 
-    free(self->buckets);
+    cvx_free(self->buckets);
     self->buckets = NULL;
 }
 
@@ -337,7 +337,7 @@ static enum cvx_flags FUNC(__clone_buffer)(struct CVX_SNAME *orig, struct CVX_SN
     if (!orig->buckets)
         return CVX_FLAG_OK;
 
-    struct NODE **buckets = malloc(sizeof(struct NODE *) * orig->capacity);
+    struct NODE **buckets = cvx_malloc(sizeof(struct NODE *) * orig->capacity);
     if (!buckets)
         return CVX_FLAG_ALLOC;
 
@@ -352,7 +352,7 @@ static enum cvx_flags FUNC(__clone_buffer)(struct CVX_SNAME *orig, struct CVX_SN
         struct NODE **tail = &buckets[i];
         for (struct NODE *node = orig->buckets[i]; node; node = node->next)
         {
-            struct NODE *node_copy = malloc(sizeof(struct NODE));
+            struct NODE *node_copy = cvx_malloc(sizeof(struct NODE));
             if (!node_copy)
                 return CVX_FLAG_ALLOC;
 
@@ -367,7 +367,7 @@ static enum cvx_flags FUNC(__clone_buffer)(struct CVX_SNAME *orig, struct CVX_SN
                 enum cvx_flags flag = orig->vtabk->copy(&node->key, &node_copy->key);
                 if (flag != CVX_FLAG_OK)
                 {
-                    free(node_copy);
+                    cvx_free(node_copy);
                     return flag;
                 }
             }
@@ -378,7 +378,7 @@ static enum cvx_flags FUNC(__clone_buffer)(struct CVX_SNAME *orig, struct CVX_SN
                 enum cvx_flags flag = orig->vtabv->copy(&node->val, &node_copy->val);
                 if (flag != CVX_FLAG_OK)
                 {
-                    free(node_copy);
+                    cvx_free(node_copy);
                     return flag;
                 }
             }
@@ -404,7 +404,7 @@ static CVX_VAL *FUNC(__get_ref)(struct CVX_SNAME *self, CVX_KEY key)
 static void FUNC(__insert_unchecked)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val)
 {
     size_t idx = self->vtabk->hash(&key) % self->capacity;
-    struct NODE *node = malloc(sizeof(struct NODE));
+    struct NODE *node = cvx_malloc(sizeof(struct NODE));
     if (!node) // pre-sized by the caller, so this is an unexpected hard OOM
         return;
 
@@ -418,7 +418,7 @@ static void FUNC(__insert_unchecked)(struct CVX_SNAME *self, CVX_KEY key, CVX_VA
 static void FUNC(__insert_unchecked)(struct CVX_SNAME *self, CVX_KEY key)
 {
     size_t idx = self->vtabk->hash(&key) % self->capacity;
-    struct NODE *node = malloc(sizeof(struct NODE));
+    struct NODE *node = cvx_malloc(sizeof(struct NODE));
     if (!node) // pre-sized by the caller, so this is an unexpected hard OOM
         return;
 
@@ -431,7 +431,7 @@ static void FUNC(__insert_unchecked)(struct CVX_SNAME *self, CVX_KEY key)
 static enum cvx_flags FUNC(__resize)(struct CVX_SNAME *self, size_t new_cap)
 {
     new_cap = FUNC(__next_prime)(new_cap);
-    struct NODE **new_buckets = malloc(sizeof(struct NODE *) * new_cap);
+    struct NODE **new_buckets = cvx_malloc(sizeof(struct NODE *) * new_cap);
     if (!new_buckets)
         return CVX_FLAG_ALLOC;
 
@@ -456,7 +456,7 @@ static enum cvx_flags FUNC(__resize)(struct CVX_SNAME *self, size_t new_cap)
         }
     }
 
-    free(old_buckets);
+    cvx_free(old_buckets);
     return CVX_FLAG_OK;
 }
 
@@ -484,7 +484,7 @@ static enum cvx_flags FUNC(__remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VA
                 self->vtabk->drop(&node->key);
 
             *link = node->next;
-            free(node);
+            cvx_free(node);
             return CVX_FLAG_OK;
         }
         link = &node->next;
@@ -511,7 +511,7 @@ static enum cvx_flags FUNC(__remove)(struct CVX_SNAME *self, CVX_KEY key)
                 self->vtabk->drop(&node->key);
 
             *link = node->next;
-            free(node);
+            cvx_free(node);
             return CVX_FLAG_OK;
         }
         link = &node->next;
@@ -561,7 +561,7 @@ static bool FUNC(__key_exists)(struct CVX_SNAME *self, CVX_KEY key)
 static enum cvx_flags FUNC(__init_buffer)(struct CVX_SNAME *self, size_t capacity)
 {
     size_t cap = FUNC(__next_prime)(capacity);
-    struct ENTRY *buf = malloc(sizeof(struct ENTRY) * cap);
+    struct ENTRY *buf = cvx_malloc(sizeof(struct ENTRY) * cap);
     if (!buf)
         return CVX_FLAG_ALLOC;
 
@@ -591,7 +591,7 @@ static void FUNC(__drop_buffer)(struct CVX_SNAME *self)
         }
     }
 
-    free(self->buffer);
+    cvx_free(self->buffer);
     self->buffer = NULL;
 }
 
@@ -600,7 +600,7 @@ static enum cvx_flags FUNC(__clone_buffer)(struct CVX_SNAME *orig, struct CVX_SN
     if (!orig->buffer)
         return CVX_FLAG_OK;
 
-    struct ENTRY *buf = malloc(sizeof(struct ENTRY) * orig->capacity);
+    struct ENTRY *buf = cvx_malloc(sizeof(struct ENTRY) * orig->capacity);
     if (!buf)
         return CVX_FLAG_ALLOC;
 
@@ -615,7 +615,7 @@ static enum cvx_flags FUNC(__clone_buffer)(struct CVX_SNAME *orig, struct CVX_SN
             enum cvx_flags flag = orig->vtabk->copy(&orig->buffer[i].key, &buf[i].key);
             if (flag != CVX_FLAG_OK)
             {
-                free(buf);
+                cvx_free(buf);
                 return flag;
             }
         }
@@ -626,7 +626,7 @@ static enum cvx_flags FUNC(__clone_buffer)(struct CVX_SNAME *orig, struct CVX_SN
             enum cvx_flags flag = orig->vtabv->copy(&orig->buffer[i].val, &buf[i].val);
             if (flag != CVX_FLAG_OK)
             {
-                free(buf);
+                cvx_free(buf);
                 return flag;
             }
         }
@@ -726,7 +726,7 @@ static void FUNC(__insert_unchecked)(struct CVX_SNAME *self, CVX_KEY key)
 static enum cvx_flags FUNC(__resize)(struct CVX_SNAME *self, size_t new_cap)
 {
     new_cap = FUNC(__next_prime)(new_cap);
-    struct ENTRY *new_buf = malloc(sizeof(struct ENTRY) * new_cap);
+    struct ENTRY *new_buf = cvx_malloc(sizeof(struct ENTRY) * new_cap);
     if (!new_buf)
         return CVX_FLAG_ALLOC;
 
@@ -748,7 +748,7 @@ static enum cvx_flags FUNC(__resize)(struct CVX_SNAME *self, size_t new_cap)
 #endif
     }
 
-    free(old_buf);
+    cvx_free(old_buf);
     return CVX_FLAG_OK;
 }
 

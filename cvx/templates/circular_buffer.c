@@ -15,7 +15,7 @@ enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, struct VTAB_V *vtabv, size_t 
     if (capacity == 0)
         return CVX_FLAG_OK;
 
-    self->buffer = malloc(sizeof(CVX_VAL) * capacity);
+    self->buffer = cvx_malloc(sizeof(CVX_VAL) * capacity);
     if (!self->buffer)
         return CVX_FLAG_ALLOC;
 
@@ -31,7 +31,7 @@ void FUNC(_drop)(struct CVX_SNAME *self)
     for (size_t i = 0; i < self->count; i++)
         FUNC(__drop_element)(self, FUNC(__physical)(self, i));
 
-    free(self->buffer);
+    cvx_free(self->buffer);
     self->buffer = NULL;
     self->capacity = 0;
     self->count = 0;
@@ -196,7 +196,7 @@ enum cvx_flags FUNC(_set_capacity)(struct CVX_SNAME *self, size_t capacity)
         return CVX_FLAG_OK;
     }
 
-    CVX_VAL *buffer = malloc(sizeof(CVX_VAL) * capacity);
+    CVX_VAL *buffer = cvx_malloc(sizeof(CVX_VAL) * capacity);
     if (!buffer)
         return CVX_FLAG_ALLOC;
 
@@ -207,7 +207,7 @@ enum cvx_flags FUNC(_set_capacity)(struct CVX_SNAME *self, size_t capacity)
     for (size_t i = excess; i < self->count; i++)
         buffer[i - excess] = self->buffer[FUNC(__physical)(self, i)];
 
-    free(self->buffer);
+    cvx_free(self->buffer);
     self->buffer = buffer;
     self->capacity = capacity;
     self->count -= excess;

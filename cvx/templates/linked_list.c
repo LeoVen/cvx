@@ -363,7 +363,7 @@ static struct NODE *FUNC(__node_at)(struct CVX_SNAME *self, size_t index)
 // prev is NULL to link at the front.
 static enum cvx_flags FUNC(__link_after)(struct CVX_SNAME *self, struct NODE *prev, CVX_VAL item)
 {
-    struct NODE *node = malloc(sizeof(struct NODE));
+    struct NODE *node = cvx_malloc(sizeof(struct NODE));
     if (!node)
         return CVX_FLAG_ALLOC;
 
@@ -413,7 +413,7 @@ static void FUNC(__unlink)(struct CVX_SNAME *self, struct NODE *prev, struct NOD
     else if (self->vtabv && self->vtabv->drop)
         self->vtabv->drop(&node->value);
 
-    free(node);
+    cvx_free(node);
     self->count--;
 }
 
@@ -425,7 +425,7 @@ static void FUNC(__free_from)(struct CVX_SNAME *self, struct NODE *node)
         struct NODE *next = node->next;
         if (self->vtabv && self->vtabv->drop)
             self->vtabv->drop(&node->value);
-        free(node);
+        cvx_free(node);
         node = next;
     }
 }

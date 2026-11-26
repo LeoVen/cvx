@@ -51,7 +51,7 @@ void FUNC(_drop)(struct CVX_SNAME *self)
         return;
 
     FUNC(_clear)(self);
-    free(self->buffer);
+    cvx_free(self->buffer);
     self->buffer = NULL;
     self->capacity = 0;
     return;
@@ -223,7 +223,7 @@ enum cvx_flags FUNC(_shrink)(struct CVX_SNAME *self)
 
     if (self->count == 0)
     {
-        free(self->buffer);
+        cvx_free(self->buffer);
         self->buffer = NULL;
         self->capacity = 0;
         return CVX_FLAG_OK;
@@ -307,7 +307,7 @@ static bool FUNC(__assert_capacity_for)(struct CVX_SNAME *self, size_t additiona
 
 static bool FUNC(__assert_buffer)(struct CVX_SNAME *self, size_t capacity)
 {
-    CVX_VAL *buffer = realloc(self->buffer, sizeof(CVX_VAL) * capacity);
+    CVX_VAL *buffer = cvx_realloc(self->buffer, sizeof(CVX_VAL) * capacity);
     if (!buffer)
         return false;
 

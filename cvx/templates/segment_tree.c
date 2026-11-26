@@ -25,7 +25,7 @@ enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, CVX_VTAB_COMBINE(combine, CVX
         leaves *= 2;
     }
 
-    self->tree = malloc(2 * leaves * sizeof(CVX_VAL));
+    self->tree = cvx_malloc(2 * leaves * sizeof(CVX_VAL));
     if (!self->tree)
         return CVX_FLAG_ALLOC;
 
@@ -59,7 +59,7 @@ void FUNC(_drop)(struct CVX_SNAME *self)
     if (!self)
         return;
 
-    free(self->tree);
+    cvx_free(self->tree);
     *self = (struct CVX_SNAME){ 0 };
     return;
 }

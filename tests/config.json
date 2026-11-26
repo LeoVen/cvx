@@ -13,7 +13,10 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "dynamic_array"
+      "file_name": "dynamic_array",
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     },
     {
       "template": "circular_buffer",
@@ -24,7 +27,10 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "circular_buffer"
+      "file_name": "circular_buffer",
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     },
     {
       "template": "linked_list",
@@ -38,7 +44,10 @@
       "file_name": "singly_linked_list",
       "options": {
         "node": "single"
-      }
+      },
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     },
     {
       "template": "linked_list",
@@ -52,7 +61,10 @@
       "file_name": "doubly_linked_list",
       "options": {
         "node": "double"
-      }
+      },
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     },
     {
       "template": "binary_heap",
@@ -63,7 +75,10 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "binary_heap"
+      "file_name": "binary_heap",
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     },
     {
       "template": "hashtable",
@@ -79,7 +94,10 @@
       "options": {
         "kind": "map",
         "collision": "separate_chaining"
-      }
+      },
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     },
     {
       "template": "hashtable",
@@ -94,7 +112,10 @@
       "options": {
         "kind": "set",
         "collision": "open_addressing"
-      }
+      },
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     },
     {
       "template": "hamt",
@@ -120,7 +141,10 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "segment_tree"
+      "file_name": "segment_tree",
+      "includes": [
+        "cvxt_alloc.h"
+      ]
     }
   ]
 }
