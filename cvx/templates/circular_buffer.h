@@ -83,11 +83,8 @@ enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, struct VTAB_V *vtabv, size_t 
  *
  * @note If vtabv->drop is set, it is called for every stored element before the
  * buffer itself is freed.
- *
- * Error Handling
- * - always returns CVX_FLAG_OK
  **/
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self);
+void FUNC(_drop)(struct CVX_SNAME *self);
 /**
  * @brief Initializes clone as a deep copy of orig, with the same capacity.
  *

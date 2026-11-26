@@ -17,21 +17,23 @@ enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, struct VTAB_V *vtabv)
     return CVX_FLAG_OK;
 }
 
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self)
+void FUNC(_drop)(struct CVX_SNAME *self)
 {
     if (!self)
-        return CVX_FLAG_OK;
+        return;
 
     FUNC(__free_from)(self, self->head);
     self->head = NULL;
     self->tail = NULL;
     self->count = 0;
-    return CVX_FLAG_OK;
+    return;
 }
 
 enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
 {
-    FUNC(_init)(clone, orig->vtabv);
+    enum cvx_flags flag = FUNC(_init)(clone, orig->vtabv);
+    if (flag != CVX_FLAG_OK)
+        return flag;
 
     for (struct NODE *node = orig->head; node; node = node->next)
     {
@@ -40,7 +42,7 @@ enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
 
         if (deep)
         {
-            enum cvx_flags flag = clone->vtabv->copy(&node->value, &value);
+            flag = clone->vtabv->copy(&node->value, &value);
             if (flag != CVX_FLAG_OK)
             {
                 FUNC(_drop)(clone);
@@ -149,7 +151,10 @@ enum cvx_flags FUNC(_truncate)(struct CVX_SNAME *self, size_t new_count)
         return CVX_FLAG_OK;
 
     if (new_count == 0)
-        return FUNC(_drop)(self);
+    {
+        FUNC(_drop)(self);
+        return CVX_FLAG_OK;
+    }
 
     struct NODE *last = FUNC(__node_at)(self, new_count - 1);
     FUNC(__free_from)(self, last->next);

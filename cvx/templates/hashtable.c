@@ -89,15 +89,15 @@ enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
     return FUNC(__clone_buffer)(orig, clone);
 }
 
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self)
+void FUNC(_drop)(struct CVX_SNAME *self)
 {
     if (!self)
-        return CVX_FLAG_OK;
+        return;
 
     FUNC(__drop_buffer)(self);
     self->capacity = 0;
     self->count = 0;
-    return CVX_FLAG_OK;
+    return;
 }
 
 size_t FUNC(_count)(struct CVX_SNAME *self)

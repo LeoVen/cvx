@@ -222,12 +222,9 @@ enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone);
  *
  * @note If vtabk->drop is set, it is called for every stored key before the
  * buffer itself is freed.
- *
- * Error Handling
- * - always returns CVX_FLAG_OK
  **/
 #endif
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self);
+void FUNC(_drop)(struct CVX_SNAME *self);
 /**
  * @brief Number of entries currently stored.
  *

@@ -136,7 +136,7 @@ enum cvx_flags FUNC(_heapify)(struct CVX_SNAME *self, struct VTAB_V *vtabv, CVX_
  * Error Handling
  * - always returns CVX_FLAG_OK
  **/
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self);
+void FUNC(_drop)(struct CVX_SNAME *self);
 /**
  * @brief Initializes clone as a deep copy of orig, with the same capacity.
  *
@@ -269,11 +269,8 @@ enum cvx_flags FUNC(_merge)(struct CVX_SNAME *self, struct CVX_SNAME *other);
  *
  * @note If vtabv->drop is set, it is called for every stored element. Capacity
  * is not touched; call `_shrink` afterward to reclaim memory.
- *
- * Error Handling
- * - always returns CVX_FLAG_OK
  **/
-enum cvx_flags FUNC(_clear)(struct CVX_SNAME *self);
+void FUNC(_clear)(struct CVX_SNAME *self);
 /**
  * @brief Grows the buffer to at least capacity, even if it is not yet full.
  *

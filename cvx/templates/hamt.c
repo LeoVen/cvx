@@ -2,15 +2,15 @@
 
 // Not part of the public API.
 // clang-format off
-enum cvx_flags FUNC(__insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, bool replace, CVX_VAL *old_val);
-enum cvx_flags FUNC(__make_subtree)(struct NODE *leaf1, struct NODE *leaf2, size_t depth, struct NODE **out);
-enum cvx_flags FUNC(__make_node_internal)(size_t size, CVX_HAMT_BITMAP_T bitmap, struct NODE **out);
-enum cvx_flags FUNC(__make_node_leaf)(CVX_KEY key, CVX_VAL val, CVX_HAMT_HASH_T hash, struct NODE **out);
-enum cvx_flags FUNC(__make_entry)(CVX_KEY key, CVX_VAL val, CVX_HAMT_HASH_T hash, struct ENTRY **out);
-struct ENTRY * FUNC(__has_duplicate_chained)(struct CVX_SNAME *self, CVX_KEY *key, struct ENTRY *entry);
-void FUNC(__drop_node)(struct CVX_SNAME *self, struct NODE **root);
-void FUNC(__drop_node_leaf)(struct CVX_SNAME *self, struct NODE **leaf);
-void FUNC(__drop_entry)(struct CVX_SNAME *self, struct ENTRY **entry);
+static enum cvx_flags FUNC(__insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, bool replace, CVX_VAL *old_val);
+static enum cvx_flags FUNC(__make_subtree)(struct NODE *leaf1, struct NODE *leaf2, size_t depth, struct NODE **out);
+static enum cvx_flags FUNC(__make_node_internal)(size_t size, CVX_HAMT_BITMAP_T bitmap, struct NODE **out);
+static enum cvx_flags FUNC(__make_node_leaf)(CVX_KEY key, CVX_VAL val, CVX_HAMT_HASH_T hash, struct NODE **out);
+static enum cvx_flags FUNC(__make_entry)(CVX_KEY key, CVX_VAL val, CVX_HAMT_HASH_T hash, struct ENTRY **out);
+static struct ENTRY * FUNC(__has_duplicate_chained)(struct CVX_SNAME *self, CVX_KEY *key, struct ENTRY *entry);
+static void FUNC(__drop_node)(struct CVX_SNAME *self, struct NODE **root);
+static void FUNC(__drop_node_leaf)(struct CVX_SNAME *self, struct NODE **leaf);
+static void FUNC(__drop_entry)(struct CVX_SNAME *self, struct ENTRY **entry);
 // clang-format on
 
 enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, struct VTAB_K *vtabk, struct VTAB_V *vtabv)

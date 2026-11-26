@@ -109,11 +109,8 @@ enum cvx_flags FUNC(_build)(struct CVX_SNAME *self, CVX_VTAB_COMBINE(combine, CV
  * @brief Frees the tree.
  *
  * @param self a pointer to an initialized segment tree; NULL is accepted and ignored
- *
- * Error Handling
- * - always returns CVX_FLAG_OK
  **/
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self);
+void FUNC(_drop)(struct CVX_SNAME *self);
 /**
  * @brief Initializes clone as a copy of orig.
  *

@@ -23,10 +23,10 @@ enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, struct VTAB_V *vtabv, size_t 
     return CVX_FLAG_OK;
 }
 
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self)
+void FUNC(_drop)(struct CVX_SNAME *self)
 {
     if (!self)
-        return CVX_FLAG_OK;
+        return;
 
     for (size_t i = 0; i < self->count; i++)
         FUNC(__drop_element)(self, FUNC(__physical)(self, i));
@@ -36,7 +36,7 @@ enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self)
     self->capacity = 0;
     self->count = 0;
     self->head = 0;
-    return CVX_FLAG_OK;
+    return;
 }
 
 enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
@@ -191,7 +191,10 @@ enum cvx_flags FUNC(_set_capacity)(struct CVX_SNAME *self, size_t capacity)
         return FUNC(_linearize)(self);
 
     if (capacity == 0)
-        return FUNC(_drop)(self);
+    {
+        FUNC(_drop)(self);
+        return CVX_FLAG_OK;
+    }
 
     CVX_VAL *buffer = malloc(sizeof(CVX_VAL) * capacity);
     if (!buffer)

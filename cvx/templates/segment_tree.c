@@ -54,14 +54,14 @@ enum cvx_flags FUNC(_build)(struct CVX_SNAME *self, CVX_VTAB_COMBINE(combine, CV
     return CVX_FLAG_OK;
 }
 
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self)
+void FUNC(_drop)(struct CVX_SNAME *self)
 {
     if (!self)
-        return CVX_FLAG_OK;
+        return;
 
     free(self->tree);
     *self = (struct CVX_SNAME){ 0 };
-    return CVX_FLAG_OK;
+    return;
 }
 
 enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)

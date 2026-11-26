@@ -137,9 +137,6 @@ enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, struct VTAB_K *vtabk, struct 
  *
  * @note If vtabk->drop is set, it is called for every stored key before the
  * buffer itself is freed. Same for values if vtabk->drop is set.
- *
- * Error Handling
- * - always returns CVX_FLAG_OK
  **/
 void FUNC(_drop)(struct CVX_SNAME *self);
 /**

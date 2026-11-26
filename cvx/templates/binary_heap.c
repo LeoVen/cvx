@@ -45,16 +45,16 @@ enum cvx_flags FUNC(_heapify)(struct CVX_SNAME *self, struct VTAB_V *vtabv, CVX_
     return CVX_FLAG_OK;
 }
 
-enum cvx_flags FUNC(_drop)(struct CVX_SNAME *self)
+void FUNC(_drop)(struct CVX_SNAME *self)
 {
     if (!self)
-        return CVX_FLAG_OK;
+        return;
 
     FUNC(_clear)(self);
     free(self->buffer);
     self->buffer = NULL;
     self->capacity = 0;
-    return CVX_FLAG_OK;
+    return;
 }
 
 enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
@@ -189,10 +189,10 @@ enum cvx_flags FUNC(_merge)(struct CVX_SNAME *self, struct CVX_SNAME *other)
     return CVX_FLAG_OK;
 }
 
-enum cvx_flags FUNC(_clear)(struct CVX_SNAME *self)
+void FUNC(_clear)(struct CVX_SNAME *self)
 {
     if (self->count == 0)
-        return CVX_FLAG_OK;
+        return;
 
     if (self->vtabv && self->vtabv->drop)
     {
@@ -202,7 +202,7 @@ enum cvx_flags FUNC(_clear)(struct CVX_SNAME *self)
 
     memset(self->buffer, 0, self->count * sizeof(CVX_VAL));
     self->count = 0;
-    return CVX_FLAG_OK;
+    return;
 }
 
 enum cvx_flags FUNC(_reserve)(struct CVX_SNAME *self, size_t capacity)
