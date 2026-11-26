@@ -86,6 +86,10 @@ enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
     struct NODE *leaf = *slots[depth];
     struct ENTRY *prev = NULL;
     struct ENTRY *entry = &leaf->as.leaf;
+
+    if (entry->hash != hash)
+        return CVX_FLAG_NOT_FOUND;
+
     while (entry && self->vtabk->comp(&key, &entry->key) != 0)
     {
         prev = entry;
@@ -170,6 +174,10 @@ enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
         if (probe->type == CVX_HAMT_NODE_LEAF)
         {
             struct ENTRY *entry_probe = &probe->as.leaf;
+
+            if (entry_probe->hash != hash)
+                return CVX_FLAG_NOT_FOUND;
+
             while (entry_probe)
             {
                 if (self->vtabk->comp(&key, &entry_probe->key) == 0)
@@ -235,40 +243,8 @@ enum cvx_flags FUNC(__insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, 
     {
         if (probe->type == CVX_HAMT_NODE_LEAF)
         {
-            struct ENTRY *duplicate = FUNC(__has_duplicate_chained)(self, &key, &probe->as.leaf);
-            if (duplicate)
+            if (probe->as.leaf.hash != hash)
             {
-                if (!replace)
-                    return CVX_FLAG_DUPLICATE;
-                if (old_val)
-                    *old_val = duplicate->val;
-                else if (self->vtabv && self->vtabv->drop)
-                    self->vtabv->drop(&duplicate->val);
-
-                if (self->vtabk && self->vtabk->drop)
-                    self->vtabk->drop(&key);
-
-                duplicate->val = val;
-                return CVX_FLAG_OK;
-            }
-            else
-            {
-                if (probe->as.leaf.hash == hash)
-                {
-                    // Early chain on exact match
-                    struct ENTRY *entry;
-                    flag = FUNC(__make_entry)(key, val, hash, &entry);
-                    if (flag != CVX_FLAG_OK)
-                        return flag;
-
-                    struct ENTRY *entry_probe = &probe->as.leaf;
-                    while (entry_probe->next != NULL)
-                        entry_probe = entry_probe->next;
-
-                    entry_probe->next = entry;
-                    break;
-                }
-
                 // Split
                 struct NODE *leaf1 = probe;
                 struct NODE *leaf2;
@@ -283,6 +259,41 @@ enum cvx_flags FUNC(__insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, 
                     return flag;
                 }
                 break;
+            }
+            else
+            {
+                struct ENTRY *duplicate =
+                    FUNC(__has_duplicate_chained)(self, &key, &probe->as.leaf);
+                if (duplicate)
+                {
+                    if (!replace)
+                        return CVX_FLAG_DUPLICATE;
+                    if (old_val)
+                        *old_val = duplicate->val;
+                    else if (self->vtabv && self->vtabv->drop)
+                        self->vtabv->drop(&duplicate->val);
+
+                    if (self->vtabk && self->vtabk->drop)
+                        self->vtabk->drop(&key);
+
+                    duplicate->val = val;
+                    return CVX_FLAG_OK;
+                }
+                else
+                {
+                    // Early chain on exact match
+                    struct ENTRY *entry;
+                    flag = FUNC(__make_entry)(key, val, hash, &entry);
+                    if (flag != CVX_FLAG_OK)
+                        return flag;
+
+                    struct ENTRY *entry_probe = &probe->as.leaf;
+                    while (entry_probe->next != NULL)
+                        entry_probe = entry_probe->next;
+
+                    entry_probe->next = entry;
+                    break;
+                }
             }
         }
 

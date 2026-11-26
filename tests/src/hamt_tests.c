@@ -237,6 +237,50 @@ static void hamt_test_insert_max_depth(struct cvxt_test *t)
     hamt_drop(&hamt);
 }
 
+static void hamt_test_no_comp_on_different_hash(struct cvxt_test *t)
+{
+    struct HAMTVtabK vtabk = {
+        .comp = compare_void_as_int_counter,
+        .hash = hash_void_as_int_ret_number,
+    };
+    struct HAMT hamt;
+    CVXTEST(t, hamt_init(&hamt, &vtabk, NULL) == CVX_FLAG_OK);
+
+    uint32_t values[] = {
+        0b01'11111'11111'11111'11111'11111'11111,
+        0b11'11111'11111'11111'11111'11111'11111,
+    };
+
+    CVXTEST(t, hamt_insert(&hamt, cvxt_void(values[0]), cvxt_void(1234)) == CVX_FLAG_OK);
+
+    cvxt_counter_vtab_comp = 0;
+
+    // insert
+    CVXTEST(t, hamt_insert(&hamt, cvxt_void(values[0]), cvxt_void(1234)) == CVX_FLAG_DUPLICATE);
+    CVXTEST(t, cvxt_counter_vtab_comp > 0);
+    cvxt_counter_vtab_comp = 0;
+    CVXTEST(t, hamt_insert(&hamt, cvxt_void(values[1]), cvxt_void(1234)) == CVX_FLAG_OK);
+    CVXTEST(t, cvxt_counter_vtab_comp == 0);
+
+    // remove
+    CVXTEST(t, hamt_remove(&hamt, cvxt_void(values[1]), NULL) == CVX_FLAG_OK);
+    CVXTEST(t, cvxt_counter_vtab_comp > 0);
+    cvxt_counter_vtab_comp = 0;
+    CVXTEST(t, hamt_remove(&hamt, cvxt_void(values[1]), NULL) == CVX_FLAG_NOT_FOUND);
+    CVXTEST(t, cvxt_counter_vtab_comp == 0);
+
+    // get
+    CVXTEST(t, hamt_get(&hamt, cvxt_void(values[0]), NULL) == CVX_FLAG_OK);
+    CVXTEST(t, cvxt_counter_vtab_comp > 0);
+    cvxt_counter_vtab_comp = 0;
+    CVXTEST(t, hamt_get(&hamt, cvxt_void(values[1]), NULL) == CVX_FLAG_NOT_FOUND);
+    CVXTEST(t, cvxt_counter_vtab_comp == 0);
+
+    cvxt_counter_vtab_comp = 0;
+
+    hamt_drop(&hamt);
+}
+
 static void hamt_test_upsert_duplicate(struct cvxt_test *t)
 {
     struct HAMT hamt;
@@ -827,6 +871,9 @@ CVXT_SUITE(cvx_hamt_alloc,
     hamt_test_alloc_vtabs,
     hamt_test_alloc_remove_vtabs,
 )
+CVXT_SUITE(cvx_hamt_misc,
+    hamt_test_no_comp_on_different_hash,
+)
 
 CVXT_MAIN(HAMT,
     cvx_hamt_tests_init,
@@ -837,5 +884,6 @@ CVXT_MAIN(HAMT,
     cvx_hamt_tests_remove,
     cvx_hamt_tests_get,
     cvx_hamt_alloc,
+    cvx_hamt_misc,
 )
 // clang-format on

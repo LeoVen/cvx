@@ -72,3 +72,16 @@ size_t hash_void_as_char_ptr(void *const *item)
 
     return hval;
 }
+
+//
+//
+// Counters
+//
+//
+size_t cvxt_counter_vtab_comp = 0;
+
+int compare_void_as_int_counter(void *const *a, void *const *b)
+{
+    cvxt_counter_vtab_comp += 1;
+    return compare_void_as_int(a, b);
+}
