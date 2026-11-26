@@ -2,11 +2,12 @@
 
 // Not part of the public API.
 // clang-format off
+enum cvx_flags FUNC(__insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, bool replace, CVX_VAL *old_val);
 enum cvx_flags FUNC(__make_subtree)(struct NODE *leaf1, struct NODE *leaf2, size_t depth, struct NODE **out);
 enum cvx_flags FUNC(__make_node_internal)(size_t size, CVX_HAMT_BITMAP_T bitmap, struct NODE **out);
 enum cvx_flags FUNC(__make_node_leaf)(CVX_KEY key, CVX_VAL val, CVX_HAMT_HASH_T hash, struct NODE **out);
 enum cvx_flags FUNC(__make_entry)(CVX_KEY key, CVX_VAL val, CVX_HAMT_HASH_T hash, struct ENTRY **out);
-bool FUNC(__has_duplicate_chained)(struct CVX_SNAME *self, CVX_KEY *key, struct ENTRY *entry);
+struct ENTRY * FUNC(__has_duplicate_chained)(struct CVX_SNAME *self, CVX_KEY *key, struct ENTRY *entry);
 void FUNC(__drop_node)(struct CVX_SNAME *self, struct NODE **root);
 void FUNC(__drop_node_leaf)(struct CVX_SNAME *self, struct NODE **leaf);
 void FUNC(__drop_entry)(struct CVX_SNAME *self, struct ENTRY **entry);
@@ -44,6 +45,173 @@ enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
 
 enum cvx_flags FUNC(_insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val)
 {
+    return FUNC(__insert)(self, key, val, false, NULL);
+}
+
+enum cvx_flags FUNC(_upsert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, CVX_VAL *old_val)
+{
+    return FUNC(__insert)(self, key, val, true, old_val);
+}
+
+enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
+{
+    if (!self->vtabk || !self->vtabk->hash || !self->vtabk->comp)
+        return CVX_FLAG_VTAB;
+
+    if (FUNC(_empty)(self))
+        return CVX_FLAG_EMPTY;
+
+    CVX_HAMT_HASH_T hash = (CVX_HAMT_HASH_T)self->vtabk->hash(&key);
+
+    struct NODE **slots[CVX_HAMT_DEPTH];
+    slots[0] = &self->root;
+
+    size_t depth = 0;
+    while ((*slots[depth])->type == CVX_HAMT_NODE_INTERNAL)
+    {
+        struct INTERNAL *node = &(*slots[depth])->as.internal;
+
+        size_t chunk = (hash >> (depth * CVX_HAMT_CHUNK_BITS)) & CVX_HAMT_CHUNK_MASK;
+        CVX_HAMT_BITMAP_T mask = (CVX_HAMT_BITMAP_T)1 << chunk;
+
+        if ((node->bitmap & mask) == 0)
+            return CVX_FLAG_NOT_FOUND;
+
+        size_t index = cvx_popcount(node->bitmap & (mask - 1));
+
+        slots[depth + 1] = &node->children[index];
+        depth++;
+    }
+
+    struct NODE *leaf = *slots[depth];
+    struct ENTRY *prev = NULL;
+    struct ENTRY *entry = &leaf->as.leaf;
+    while (entry && self->vtabk->comp(&key, &entry->key) != 0)
+    {
+        prev = entry;
+        entry = entry->next;
+    }
+
+    if (!entry)
+        return CVX_FLAG_NOT_FOUND;
+
+    if (out)
+        *out = entry->val;
+    else if (self->vtabv && self->vtabv->drop)
+        self->vtabv->drop(&entry->val);
+
+    if (self->vtabk->drop)
+        self->vtabk->drop(&entry->key);
+
+    if (prev)
+    {
+        prev->next = entry->next;
+        cvx_free(entry);
+    }
+    else if (entry->next)
+    {
+        // The head entry lives inside the leaf node, so pull the next one into it
+        struct ENTRY *next = entry->next;
+        *entry = *next;
+        cvx_free(next);
+    }
+    else
+    {
+        cvx_free(leaf);
+        *slots[depth] = NULL;
+
+        for (size_t d = depth; d > 0;)
+        {
+            d--;
+
+            struct NODE *parent = *slots[d];
+            struct INTERNAL *node = &parent->as.internal;
+            size_t count = cvx_popcount(node->bitmap);
+
+            if (!*slots[d + 1])
+            {
+                size_t chunk = (hash >> (d * CVX_HAMT_CHUNK_BITS)) & CVX_HAMT_CHUNK_MASK;
+                CVX_HAMT_BITMAP_T mask = (CVX_HAMT_BITMAP_T)1 << chunk;
+                size_t index = cvx_popcount(node->bitmap & (mask - 1));
+
+                memmove(&node->children[index], &node->children[index + 1],
+                        (count - index - 1) * sizeof(struct NODE *));
+                node->bitmap &= ~mask;
+                count--;
+            }
+
+            if (count > 1 || (count == 1 && node->children[0]->type == CVX_HAMT_NODE_INTERNAL))
+                break;
+
+            *slots[d] = count == 1 ? node->children[0] : NULL;
+            cvx_free(node->children);
+            cvx_free(parent);
+        }
+    }
+
+    self->count--;
+    return CVX_FLAG_OK;
+}
+
+enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
+{
+    if (!self->vtabk || !self->vtabk->hash || !self->vtabk->comp)
+        return CVX_FLAG_VTAB;
+
+    if (FUNC(_empty)(self))
+        return CVX_FLAG_EMPTY;
+
+    struct NODE *probe = self->root;
+
+    CVX_HAMT_HASH_T hash = (CVX_HAMT_HASH_T)self->vtabk->hash(&key);
+
+    for (size_t depth = 0; depth < CVX_HAMT_DEPTH; depth++)
+    {
+        if (probe->type == CVX_HAMT_NODE_LEAF)
+        {
+            struct ENTRY *entry_probe = &probe->as.leaf;
+            while (entry_probe)
+            {
+                if (self->vtabk->comp(&key, &entry_probe->key) == 0)
+                {
+                    if (out)
+                        *out = entry_probe->val;
+
+                    return CVX_FLAG_OK;
+                }
+                entry_probe = entry_probe->next;
+            }
+
+            return CVX_FLAG_NOT_FOUND;
+        }
+
+        if (probe->type == CVX_HAMT_NODE_INTERNAL)
+        {
+            CVX_HAMT_BITMAP_T bitmap = probe->as.internal.bitmap;
+
+            size_t chunk = (hash >> (depth * CVX_HAMT_CHUNK_BITS)) & CVX_HAMT_CHUNK_MASK;
+            CVX_HAMT_BITMAP_T mask = (CVX_HAMT_BITMAP_T)1 << chunk;
+
+            if ((bitmap & mask) == 0)
+                return CVX_FLAG_NOT_FOUND;
+
+            size_t index = cvx_popcount(bitmap & (mask - 1));
+
+            probe = probe->as.internal.children[index];
+        }
+    }
+
+    return CVX_FLAG_NOT_FOUND;
+}
+
+bool FUNC(_empty)(struct CVX_SNAME *self)
+{
+    return self->count == 0 || !self->root;
+}
+
+enum cvx_flags FUNC(__insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, bool replace,
+                              CVX_VAL *old_val)
+{
     if (!self->vtabk || !self->vtabk->hash || !self->vtabk->comp)
         return CVX_FLAG_VTAB;
 
@@ -67,10 +235,21 @@ enum cvx_flags FUNC(_insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val)
     {
         if (probe->type == CVX_HAMT_NODE_LEAF)
         {
-            if (FUNC(__has_duplicate_chained)(self, &key, &probe->as.leaf))
+            struct ENTRY *duplicate = FUNC(__has_duplicate_chained)(self, &key, &probe->as.leaf);
+            if (duplicate)
             {
-                // TODO: duplicate or insert and replace?
-                return CVX_FLAG_DUPLICATE;
+                if (!replace)
+                    return CVX_FLAG_DUPLICATE;
+                if (old_val)
+                    *old_val = duplicate->val;
+                else if (self->vtabv && self->vtabv->drop)
+                    self->vtabv->drop(&duplicate->val);
+
+                if (self->vtabk && self->vtabk->drop)
+                    self->vtabk->drop(&key);
+
+                duplicate->val = val;
+                return CVX_FLAG_OK;
             }
             else
             {
@@ -150,54 +329,6 @@ enum cvx_flags FUNC(_insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val)
 
     self->count++;
     return CVX_FLAG_OK;
-}
-
-enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
-{
-    if (self->count == 0 || !self->root)
-        return CVX_FLAG_EMPTY;
-
-    struct NODE *probe = self->root;
-
-    CVX_HAMT_HASH_T hash = (CVX_HAMT_HASH_T)self->vtabk->hash(&key);
-
-    for (size_t depth = 0; depth < CVX_HAMT_DEPTH; depth++)
-    {
-        if (probe->type == CVX_HAMT_NODE_LEAF)
-        {
-            struct ENTRY *entry_probe = &probe->as.leaf;
-            while (entry_probe)
-            {
-                if (self->vtabk->comp(&key, &entry_probe->key) == 0)
-                {
-                    if (out)
-                        *out = entry_probe->val;
-
-                    return CVX_FLAG_OK;
-                }
-                entry_probe = entry_probe->next;
-            }
-
-            return CVX_FLAG_NOT_FOUND;
-        }
-
-        if (probe->type == CVX_HAMT_NODE_INTERNAL)
-        {
-            CVX_HAMT_BITMAP_T bitmap = probe->as.internal.bitmap;
-
-            size_t chunk = (hash >> (depth * CVX_HAMT_CHUNK_BITS)) & CVX_HAMT_CHUNK_MASK;
-            CVX_HAMT_BITMAP_T mask = (CVX_HAMT_BITMAP_T)1 << chunk;
-
-            if ((bitmap & mask) == 0)
-                return CVX_FLAG_NOT_FOUND;
-
-            size_t index = cvx_popcount(bitmap & (mask - 1));
-
-            probe = probe->as.internal.children[index];
-        }
-    }
-
-    return CVX_FLAG_NOT_FOUND;
 }
 
 enum cvx_flags FUNC(__make_subtree)(struct NODE *leaf1, struct NODE *leaf2, size_t depth,
@@ -317,18 +448,19 @@ enum cvx_flags FUNC(__make_entry)(CVX_KEY key, CVX_VAL val, CVX_HAMT_HASH_T hash
     return CVX_FLAG_OK;
 }
 
-bool FUNC(__has_duplicate_chained)(struct CVX_SNAME *self, CVX_KEY *key, struct ENTRY *entry)
+struct ENTRY *FUNC(__has_duplicate_chained)(struct CVX_SNAME *self, CVX_KEY *key,
+                                            struct ENTRY *entry)
 {
     struct ENTRY *probe = entry;
     while (probe)
     {
         if (self->vtabk->comp(key, &probe->key) == 0)
-            return true;
+            return probe;
 
         probe = probe->next;
     }
 
-    return false;
+    return NULL;
 }
 
 void FUNC(__drop_node)(struct CVX_SNAME *self, struct NODE **root)

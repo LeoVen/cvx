@@ -70,8 +70,8 @@ struct cvxt_result
      (t)->failed ? printf(", %d failed", (t)->failed) : 0, printf("\n"), \
      (struct cvxt_result){ .passed = (t)->passed, .failed = (t)->failed, .empty = (t)->empty })
 
-#define CVX_EVAL(...) CVX_EVAL4(CVX_EVAL4(CVX_EVAL4(CVX_EVAL4(__VA_ARGS__))))
-#define CVX_EVAL4(...) __VA_ARGS__
+#define CVX_EVAL(...) CVX_EVAL6(CVX_EVAL6(CVX_EVAL6(CVX_EVAL6(CVX_EVAL6(CVX_EVAL6(__VA_ARGS__))))))
+#define CVX_EVAL6(...) __VA_ARGS__
 #define CVX_PARENS ()
 
 #define CVX_FOR_EACH(t, ...) __VA_OPT__(CVX_EVAL(CVX_FOR_EACH_HELPER(t, __VA_ARGS__)))

@@ -40,6 +40,7 @@ test:
 coverage:
 	cmake -S . -B cmake-cov -DCVX_COVERAGE=ON
 	cmake --build cmake-cov
+	find cmake-cov -name '*.gcda' -delete
 	ctest --test-dir cmake-cov --output-on-failure
 	# TODO: this is MacOS only
 	gcovr --root . --gcov-executable "xcrun llvm-cov gcov" --filter cmake-cov/tests/generated/src/ --html-details cmake-cov/coverage.html

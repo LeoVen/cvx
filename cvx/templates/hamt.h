@@ -71,7 +71,7 @@
 #endif
 
 #define CVX_HAMT_CHUNK_MASK ((1U << CVX_HAMT_CHUNK_BITS) - 1)
-#define CVX_HAMT_DEPTH ((CVX_HAMT_HASH_BITS + CVX_HAMT_CHUNK_BITS - 1) / CVX_HAMT_CHUNK_BITS)
+#define CVX_HAMT_DEPTH ((CVX_HAMT_HASH_BITS + CVX_HAMT_CHUNK_BITS - 1) / CVX_HAMT_CHUNK_BITS + 1)
 
 struct VTAB_K
 {
@@ -168,6 +168,42 @@ enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone);
  **/
 enum cvx_flags FUNC(_insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val);
 /**
+ * @brief Updates or inserts a new entry.
+ *
+ * @param self a non-NULL pointer to an initialized HAMT
+ * @param key the key to insert
+ * @param val the value to associate with key
+ * @param old_val out parameter for the old value, if any
+ *
+ * @note If `old_val` is NULL, the old value is not set and dropped if
+ * vtabv->drop is set.
+ * @note The old key is preserved, regardless of the outcome. If vtabk->drop is
+ * set, the new key is dropped, while the old remains.
+ *
+ * Error Handling
+ * - CVX_FLAG_VTAB: if vtabk, vtabk->hash, or vtabk->comp is not set
+ * - CVX_FLAG_ALLOC: if allocation for nodes or buffers fails
+ */
+enum cvx_flags FUNC(_upsert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, CVX_VAL *old_val);
+/**
+ * @brief Remove entry from HAMT.
+ *
+ * @param self a non-NULL pointer to an initialized HAMT
+ * @param key the key to remove, must be present
+ * @param out out parameter for the removed value
+ *
+ * @note If `out` is NULL, the value is dropped via vtabv->drop (if set)
+ * instead of returned. The removed key is always dropped via vtabk->drop,
+ * if set.
+ * @note the parameter `key` is never dropped and is owned by the caller.
+ *
+ * Error Handling
+ * - CVX_FLAG_VTAB: if vtabk, vtabk->hash, or vtabk->comp is not set
+ * - CVX_FLAG_EMPTY: if the HAMT is empty
+ * - CVX_FLAG_NOT_FOUND: if key is absent
+ */
+enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out);
+/**
  * @brief Gets the value for key.
  *
  * @param self a non-NULL pointer to an initialized hashtable
@@ -178,6 +214,15 @@ enum cvx_flags FUNC(_insert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val);
  *
  * Error Handling
  * - CVX_FLAG_VTAB: if vtabk, vtabk->hash, or vtabk->comp is not set
+ * - CVX_FLAG_EMPTY: if the HAMT is empty
  * - CVX_FLAG_NOT_FOUND: if key is absent
  **/
 enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out);
+/**
+ * @brief Checks if the HAMT is empty.
+ *
+ * @param self a non-NULL pointer to an initialized hashtable
+ *
+ * @return true if empty, otherwise false
+ */
+bool FUNC(_empty)(struct CVX_SNAME *self);
