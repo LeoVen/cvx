@@ -177,6 +177,7 @@ enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, size_t index, CVX_VAL *out);
  *
  * @note If the buffer is full, it gets reallocated. The new buffer's size
  * depends on `CVX_BUFFER_GROWTH_RATE` and `CVX_BUFFER_MIN_SIZE`.
+ * @warning Pushing at indices other than the back of the array can be O(n).
  *
  * Error Handling
  * - CVX_FLAG_RANGE: if index is greater than count
@@ -194,6 +195,7 @@ enum cvx_flags FUNC(_push)(struct CVX_SNAME *self, size_t index, CVX_VAL item);
  * @note If `out` is NULL, the element is dropped (vtabv->drop, if set).
  * Otherwise ownership of it moves to the caller. The vacated slot at the end of
  * the buffer is zero-initialized; the buffer itself does not shrink.
+ * @warning Popping at indices other than the back of the array can be O(n).
  *
  * Error Handling
  * - CVX_FLAG_EMPTY: if the array is empty
