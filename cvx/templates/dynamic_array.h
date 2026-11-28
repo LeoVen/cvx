@@ -92,6 +92,7 @@ void FUNC(_drop)(struct CVX_SNAME *self);
  *
  * @note If vtabv->copy is set, it is used to copy each element individually;
  * otherwise the elements are copied with a raw memcpy.
+ * @note The cloned buffer capacity is `count` from `orig`.
  *
  * Error Handling
  * - CVX_FLAG_ALLOC: if allocation of clone's buffer fails

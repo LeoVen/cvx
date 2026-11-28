@@ -42,7 +42,7 @@ void FUNC(_drop)(struct CVX_SNAME *self)
 
 enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
 {
-    enum cvx_flags flag = FUNC(_init)(clone, orig->vtabv, orig->capacity);
+    enum cvx_flags flag = FUNC(_init)(clone, orig->vtabv, orig->count);
     if (flag != CVX_FLAG_OK)
         return flag;
 
@@ -391,13 +391,8 @@ static bool FUNC(__assert_capacity_for)(struct CVX_SNAME *self, size_t additiona
     size_t capacity = (size_t)(self->capacity * (CVX_BUFFER_GROWTH_RATE));
     if (capacity < CVX_BUFFER_MIN_SIZE)
         capacity = CVX_BUFFER_MIN_SIZE;
-    while (capacity < needed)
-    {
-        // Guards against a configured CVX_BUFFER_GROWTH_RATE too close to 1 to
-        // make progress after rounding down.
-        size_t next = (size_t)(capacity * (CVX_BUFFER_GROWTH_RATE));
-        capacity = next > capacity ? next : capacity + 1;
-    }
+    if (capacity < needed)
+        capacity = needed;
 
     return FUNC(__assert_buffer)(self, capacity);
 }

@@ -99,6 +99,54 @@ static void dynamic_array_clone(struct cvxt_test *t)
     da_drop(&clone);
 }
 
+static void dynamic_array_clone_capacity(struct cvxt_test *t)
+{
+    struct DynamicArray arr, clone;
+
+    // empty with spare capacity
+    CVXTEST(t, da_init(&arr, NULL, 50) == CVX_FLAG_OK);
+    CVXTEST(t, da_clone(&arr, &clone) == CVX_FLAG_OK);
+    CVXTEST(t, clone.buffer == NULL);
+    CVXTEST(t, clone.capacity == 0);
+    CVXTEST(t, clone.count == 0);
+    da_drop(&arr);
+    da_drop(&clone);
+
+    // only the elements are allocated, not the slack
+    CVXTEST(t, da_init(&arr, NULL, 100) == CVX_FLAG_OK);
+    for (size_t i = 0; i < 3; i++)
+        CVXTEST(t, da_push(&arr, arr.count, cvxt_void(i)) == CVX_FLAG_OK);
+    CVXTEST(t, da_clone(&arr, &clone) == CVX_FLAG_OK);
+    CVXTEST(t, clone.capacity == 3);
+    CVXTEST(t, clone.count == 3);
+    for (size_t i = 0; i < 3; i++)
+        CVXTEST(t, clone.buffer[i] == cvxt_void(i));
+
+    // the clone grows normally
+    CVXTEST(t, da_push(&clone, clone.count, cvxt_void(3)) == CVX_FLAG_OK);
+    CVXTEST(t, clone.count == 4);
+    CVXTEST(t, clone.capacity >= 4);
+    da_drop(&arr);
+    da_drop(&clone);
+}
+
+static void dynamic_array_clone_alloc(struct cvxt_test *t)
+{
+    struct DynamicArray arr, clone;
+
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_push(&arr, arr.count, cvxt_void(1)) == CVX_FLAG_OK);
+
+    CVXT_MALLOC_FAIL_NEXT();
+    CVXTEST(t, da_clone(&arr, &clone) == CVX_FLAG_ALLOC);
+    CVXT_MALLOC_RESET();
+    CVXTEST(t, clone.buffer == NULL);
+    CVXTEST(t, clone.count == 0);
+
+    da_drop(&arr);
+    da_drop(&clone);
+}
+
 static void dynamic_array_push(struct cvxt_test *t)
 {
     struct DynamicArray arr;
@@ -214,6 +262,149 @@ static void dynamic_array_pop_vtab(struct cvxt_test *t)
     // TODO:
 }
 
+static void dynamic_array_seq_push(struct cvxt_test *t)
+{
+    struct DynamicArray arr;
+    void *values[] = { cvxt_void(1), cvxt_void(2), cvxt_void(3) };
+
+    // out of range
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_seq_push(&arr, 1, values, 3) == CVX_FLAG_RANGE);
+    da_drop(&arr);
+
+    // nothing to push
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_seq_push(&arr, 0, values, 0) == CVX_FLAG_OK);
+    CVXTEST(t, arr.buffer == NULL);
+    CVXTEST(t, arr.count == 0);
+    da_drop(&arr);
+
+    // middle
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_push(&arr, arr.count, cvxt_void(0)) == CVX_FLAG_OK);
+    CVXTEST(t, da_push(&arr, arr.count, cvxt_void(4)) == CVX_FLAG_OK);
+    CVXTEST(t, da_seq_push(&arr, 1, values, 3) == CVX_FLAG_OK);
+    CVXTEST(t, arr.count == 5);
+    for (size_t i = 0; i < 5; i++)
+        CVXTEST(t, arr.buffer[i] == cvxt_void(i));
+    da_drop(&arr);
+}
+
+static void dynamic_array_seq_push_growth(struct cvxt_test *t)
+{
+    struct DynamicArray arr;
+    void *values[100];
+    for (size_t i = 0; i < 100; i++)
+        values[i] = cvxt_void(i);
+
+    // small push grows to the minimum size
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_seq_push(&arr, 0, values, 3) == CVX_FLAG_OK);
+    CVXTEST(t, arr.capacity == CVX_BUFFER_MIN_SIZE);
+    da_drop(&arr);
+
+    // large push grows straight to the needed size with a single allocation
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXT_MALLOC_RESET();
+    CVXTEST(t, da_seq_push(&arr, 0, values, 100) == CVX_FLAG_OK);
+    CVXTEST(t, CVXT_MALLOC_COUNT() == 1);
+    CVXTEST(t, arr.capacity == 100);
+    CVXTEST(t, arr.count == 100);
+    for (size_t i = 0; i < 100; i++)
+        CVXTEST(t, arr.buffer[i] == cvxt_void(i));
+
+    // push past a full buffer uses the growth rate
+    CVXTEST(t, da_push(&arr, arr.count, cvxt_void(100)) == CVX_FLAG_OK);
+    CVXTEST(t, arr.capacity == (size_t)(100 * (CVX_BUFFER_GROWTH_RATE)));
+    da_drop(&arr);
+
+    // allocation failure leaves the array unchanged
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXT_MALLOC_FAIL_NEXT();
+    CVXTEST(t, da_seq_push(&arr, 0, values, 100) == CVX_FLAG_ALLOC);
+    CVXT_MALLOC_RESET();
+    CVXTEST(t, arr.buffer == NULL);
+    CVXTEST(t, arr.capacity == 0);
+    CVXTEST(t, arr.count == 0);
+    da_drop(&arr);
+}
+
+static void dynamic_array_append(struct cvxt_test *t)
+{
+    struct DynamicArray arr, src;
+
+    // empty source
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_init(&src, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_append(&arr, &src) == CVX_FLAG_OK);
+    CVXTEST(t, arr.buffer == NULL);
+    CVXTEST(t, arr.count == 0);
+    da_drop(&arr);
+    da_drop(&src);
+
+    // large append grows straight to the needed size with a single allocation
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_init(&src, NULL, 0) == CVX_FLAG_OK);
+    for (size_t i = 0; i < 10; i++)
+        CVXTEST(t, da_push(&arr, arr.count, cvxt_void(i)) == CVX_FLAG_OK);
+    for (size_t i = 10; i < 200; i++)
+        CVXTEST(t, da_push(&src, src.count, cvxt_void(i)) == CVX_FLAG_OK);
+    CVXT_MALLOC_RESET();
+    CVXTEST(t, da_append(&arr, &src) == CVX_FLAG_OK);
+    CVXTEST(t, CVXT_MALLOC_COUNT() == 1);
+    CVXTEST(t, arr.capacity == 200);
+    CVXTEST(t, arr.count == 200);
+    for (size_t i = 0; i < 200; i++)
+        CVXTEST(t, arr.buffer[i] == cvxt_void(i));
+    da_drop(&arr);
+    da_drop(&src);
+
+    // allocation failure leaves the array unchanged
+    CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_init(&src, NULL, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_push(&arr, arr.count, cvxt_void(1)) == CVX_FLAG_OK);
+    for (size_t i = 0; i < 20; i++)
+        CVXTEST(t, da_push(&src, src.count, cvxt_void(i)) == CVX_FLAG_OK);
+    void **buffer = arr.buffer;
+    size_t capacity = arr.capacity;
+    CVXT_MALLOC_FAIL_NEXT();
+    CVXTEST(t, da_append(&arr, &src) == CVX_FLAG_ALLOC);
+    CVXT_MALLOC_RESET();
+    CVXTEST(t, arr.buffer == buffer);
+    CVXTEST(t, arr.capacity == capacity);
+    CVXTEST(t, arr.count == 1);
+    da_drop(&arr);
+    da_drop(&src);
+}
+
+static void dynamic_array_append_vtab(struct cvxt_test *t)
+{
+    struct DynamicArray arr, src;
+    struct DynamicArrayVtabV vtabv = {
+        .comp = compare_void_as_char_ptr,
+        .copy = copy_void_as_str,
+        .drop = drop_void_simple_free,
+    };
+
+    CVXTEST(t, da_init(&arr, &vtabv, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_init(&src, &vtabv, 0) == CVX_FLAG_OK);
+    CVXTEST(t, da_push(&arr, arr.count, strdup("Foo")) == CVX_FLAG_OK);
+    CVXTEST(t, da_push(&src, src.count, strdup("Bar")) == CVX_FLAG_OK);
+    CVXTEST(t, da_push(&src, src.count, strdup("Baz")) == CVX_FLAG_OK);
+
+    // elements are deep copied, both arrays own theirs
+    CVXTEST(t, da_append(&arr, &src) == CVX_FLAG_OK);
+    CVXTEST(t, arr.count == 3);
+    CVXTEST(t, src.count == 2);
+    CVXTEST(t, strcmp(arr.buffer[1], "Bar") == 0);
+    CVXTEST(t, strcmp(arr.buffer[2], "Baz") == 0);
+    CVXTEST(t, arr.buffer[1] != src.buffer[0]);
+    CVXTEST(t, arr.buffer[2] != src.buffer[1]);
+
+    da_drop(&arr);
+    da_drop(&src);
+}
+
 // clang-format off
 CVXT_SUITE(cvx_dynamic_array_tests_init,
     dynamic_array_init_state,
@@ -223,6 +414,8 @@ CVXT_SUITE(cvx_dynamic_array_tests_drop,
 )
 CVXT_SUITE(cvx_dynamic_array_tests_clone,
     dynamic_array_clone,
+    dynamic_array_clone_capacity,
+    dynamic_array_clone_alloc,
 )
 CVXT_SUITE(cvx_dynamic_array_tests_push,
     dynamic_array_push,
@@ -231,6 +424,14 @@ CVXT_SUITE(cvx_dynamic_array_tests_pop,
     dynamic_array_pop,
     dynamic_array_pop_vtab,
 )
+CVXT_SUITE(cvx_dynamic_array_tests_seq_push,
+    dynamic_array_seq_push,
+    dynamic_array_seq_push_growth,
+)
+CVXT_SUITE(cvx_dynamic_array_tests_append,
+    dynamic_array_append,
+    dynamic_array_append_vtab,
+)
 
 CVXT_MAIN(DynamicArray,
     cvx_dynamic_array_tests_init,
@@ -238,5 +439,7 @@ CVXT_MAIN(DynamicArray,
     cvx_dynamic_array_tests_clone,
     cvx_dynamic_array_tests_push,
     cvx_dynamic_array_tests_pop,
+    cvx_dynamic_array_tests_seq_push,
+    cvx_dynamic_array_tests_append,
 )
 // clang-format on
