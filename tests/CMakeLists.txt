@@ -15,7 +15,14 @@ target_include_directories(cvxt PUBLIC
     ${PROJECT_SOURCE_DIR}
 )
 
-foreach(ds IN ITEMS hamt dynamic_array)
+set(CVXT_TESTS
+    dynamic_array
+    hamt
+    linked_list
+    segment_tree
+)
+
+foreach(ds IN LISTS CVXT_TESTS)
     add_executable(${ds}_tests src/${ds}_tests.c)
     target_link_libraries(${ds}_tests PRIVATE cvxt_generated cvxt)
     target_include_directories(${ds}_tests PRIVATE include)
