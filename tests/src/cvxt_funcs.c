@@ -52,6 +52,11 @@ enum cvx_flags copy_void_as_str(void *const *item, void **out)
     return CVX_FLAG_OK;
 }
 
+void *combine_void_as_int_sum(void *const *a, void *const *b)
+{
+    return cvxt_void(cvxt_int(*a) + cvxt_int(*b));
+}
+
 int compare_void_as_char_ptr(void *const *a, void *const *b)
 {
     const char *ca = *a;

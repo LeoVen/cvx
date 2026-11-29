@@ -5,49 +5,36 @@
 #include <string.h>
 
 // Not part of the public API.
+static enum cvx_flags FUNC(__alloc)(struct CVX_SNAME *self, CVX_VTAB_COMBINE(combine, CVX_VAL),
+                                    CVX_VAL identity, size_t count);
 static void FUNC(__pull)(struct CVX_SNAME *self, size_t node);
 static bool FUNC(__is_power_of_two)(size_t value);
 
 enum cvx_flags FUNC(_init)(struct CVX_SNAME *self, CVX_VTAB_COMBINE(combine, CVX_VAL),
                            CVX_VAL identity, size_t count)
 {
-    *self = (struct CVX_SNAME){ .combine = combine, .identity = identity };
+    enum cvx_flags flag = FUNC(__alloc)(self, combine, identity, count);
+    if (flag != CVX_FLAG_OK)
+        return flag;
 
-    if (!combine)
-        return CVX_FLAG_VTAB;
-
-    size_t max_leaves = SIZE_MAX / 2 / sizeof(CVX_VAL);
-    size_t leaves = 1;
-    while (leaves < count)
-    {
-        if (leaves > max_leaves / 2)
-            return CVX_FLAG_ALLOC;
-        leaves *= 2;
-    }
-
-    self->tree = cvx_malloc(2 * leaves * sizeof(CVX_VAL));
-    if (!self->tree)
-        return CVX_FLAG_ALLOC;
-
-    for (size_t i = 0; i < 2 * leaves; i++)
+    for (size_t i = 0; i < 2 * self->leaves; i++)
         self->tree[i] = identity;
 
-    self->count = count;
-    self->leaves = leaves;
     return CVX_FLAG_OK;
 }
 
 enum cvx_flags FUNC(_build)(struct CVX_SNAME *self, CVX_VTAB_COMBINE(combine, CVX_VAL),
                             CVX_VAL identity, CVX_VAL const *values, size_t count)
 {
-    enum cvx_flags flag = FUNC(_init)(self, combine, identity, count);
+    enum cvx_flags flag = FUNC(__alloc)(self, combine, identity, count);
     if (flag != CVX_FLAG_OK)
         return flag;
 
-    if (count == 0)
-        return CVX_FLAG_OK;
-
-    memcpy(self->tree + self->leaves, values, count * sizeof(CVX_VAL));
+    self->tree[0] = identity;
+    if (count > 0)
+        memcpy(self->tree + self->leaves, values, count * sizeof(CVX_VAL));
+    for (size_t i = self->leaves + count; i < 2 * self->leaves; i++)
+        self->tree[i] = identity;
     for (size_t node = self->leaves - 1; node > 0; node--)
         FUNC(__pull)(self, node);
 
@@ -66,11 +53,15 @@ void FUNC(_drop)(struct CVX_SNAME *self)
 
 enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
 {
-    enum cvx_flags flag = FUNC(_init)(clone, orig->combine, orig->identity, orig->count);
-    if (flag != CVX_FLAG_OK)
-        return flag;
+    *clone = (struct CVX_SNAME){ .combine = orig->combine, .identity = orig->identity };
+
+    clone->tree = cvx_malloc(2 * orig->leaves * sizeof(CVX_VAL));
+    if (!clone->tree)
+        return CVX_FLAG_ALLOC;
 
     memcpy(clone->tree, orig->tree, 2 * orig->leaves * sizeof(CVX_VAL));
+    clone->count = orig->count;
+    clone->leaves = orig->leaves;
     return CVX_FLAG_OK;
 }
 
@@ -223,6 +214,33 @@ enum cvx_flags FUNC(_min_left)(struct CVX_SNAME *self, size_t to, CVX_VTAB_BOOL(
         sum = next;
     } while (!FUNC(__is_power_of_two)(node));
 
+    return CVX_FLAG_OK;
+}
+
+// Allocates the tree for count elements, leaving every node uninitialized.
+static enum cvx_flags FUNC(__alloc)(struct CVX_SNAME *self, CVX_VTAB_COMBINE(combine, CVX_VAL),
+                                    CVX_VAL identity, size_t count)
+{
+    *self = (struct CVX_SNAME){ .combine = combine, .identity = identity };
+
+    if (!combine)
+        return CVX_FLAG_VTAB;
+
+    size_t max_leaves = SIZE_MAX / 2 / sizeof(CVX_VAL);
+    size_t leaves = 1;
+    while (leaves < count)
+    {
+        if (leaves > max_leaves / 2)
+            return CVX_FLAG_ALLOC;
+        leaves *= 2;
+    }
+
+    self->tree = cvx_malloc(2 * leaves * sizeof(CVX_VAL));
+    if (!self->tree)
+        return CVX_FLAG_ALLOC;
+
+    self->count = count;
+    self->leaves = leaves;
     return CVX_FLAG_OK;
 }
 
