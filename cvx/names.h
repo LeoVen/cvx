@@ -84,6 +84,7 @@
 #define NAME_swap Swap
 #define NAME_truncate Truncate
 #define NAME_update Update
+#define NAME_upsert Upsert
 
 #elif defined(CVX_FUNC_NAMES_CAMELCASE)
 
@@ -142,6 +143,7 @@
 #define NAME_swap swap
 #define NAME_truncate truncate
 #define NAME_update update
+#define NAME_upsert upsert
 
 #else
 
@@ -200,6 +202,7 @@
 #define NAME_swap _swap
 #define NAME_truncate _truncate
 #define NAME_update _update
+#define NAME_upsert _upsert
 
 #endif
 
