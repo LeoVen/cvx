@@ -35,14 +35,16 @@ enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
     if (flag != CVX_FLAG_OK)
         return flag;
 
+    CVX_VTAB_COPY(copy, CVX_VAL) = clone->vtabv ? clone->vtabv->copy : NULL;
+    CVX_VTAB_DROP(drop, CVX_VAL) = copy ? clone->vtabv->drop : NULL;
+
     for (struct NODE *node = orig->head; node; node = node->next)
     {
         CVX_VAL value = node->value;
-        bool deep = clone->vtabv && clone->vtabv->copy;
 
-        if (deep)
+        if (copy)
         {
-            flag = clone->vtabv->copy(&node->value, &value);
+            flag = copy(&node->value, &value);
             if (flag != CVX_FLAG_OK)
             {
                 FUNC(_drop)(clone);
@@ -52,8 +54,8 @@ enum cvx_flags FUNC(_clone)(struct CVX_SNAME *orig, struct CVX_SNAME *clone)
 
         if (FUNC(__link_after)(clone, clone->tail, value) != CVX_FLAG_OK)
         {
-            if (deep && clone->vtabv->drop)
-                clone->vtabv->drop(&value);
+            if (drop)
+                drop(&value);
             FUNC(_drop)(clone);
             return CVX_FLAG_ALLOC;
         }
@@ -420,11 +422,13 @@ static void FUNC(__unlink)(struct CVX_SNAME *self, struct NODE *prev, struct NOD
 // Frees node and every node after it, without fixing up self's links.
 static void FUNC(__free_from)(struct CVX_SNAME *self, struct NODE *node)
 {
+    CVX_VTAB_DROP(drop, CVX_VAL) = self->vtabv ? self->vtabv->drop : NULL;
+
     while (node)
     {
         struct NODE *next = node->next;
-        if (self->vtabv && self->vtabv->drop)
-            self->vtabv->drop(&node->value);
+        if (drop)
+            drop(&node->value);
         cvx_free(node);
         node = next;
     }

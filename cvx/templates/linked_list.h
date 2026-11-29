@@ -82,11 +82,11 @@ struct VTAB_V
  */
 struct NODE
 {
-    CVX_VAL value; //!< Stored element
+    struct NODE *next; //!< Next node, or NULL for the tail
 #ifdef CVX_NODE_DOUBLE
     struct NODE *prev; //!< Previous node, or NULL for the head
 #endif
-    struct NODE *next; //!< Next node, or NULL for the tail
+    CVX_VAL value; //!< Stored element
 };
 
 /**
