@@ -47,6 +47,17 @@
         "kind": "map",
         "collision": "separate_chaining"
       }
+    },
+    {
+      "template": "binary_heap",
+      "value_type": "int32_t",
+      "struct_name": "HeapInt",
+      "prefix": "hi",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "heapint"
     }
   ]
 }

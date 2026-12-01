@@ -9,7 +9,12 @@ target_include_directories(cvxb PUBLIC
     include
 )
 
-foreach(ds IN ITEMS hamt)
+set(CVXB_BENCH
+    hamt
+    heap
+)
+
+foreach(ds IN LISTS CVXB_BENCH)
     add_executable(${ds}_bench src/${ds}_bench.c)
     target_link_libraries(${ds}_bench PRIVATE cvxb_generated cvxb)
     target_include_directories(${ds}_bench PRIVATE include)

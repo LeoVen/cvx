@@ -80,16 +80,16 @@ static void hamt_bench_get_miss(struct cvxb_bench *b)
 }
 
 // clang-format off
-CVXB_SUITE(cvx_hamt_bench_insert, (0, 100000),
+CVXB_SUITE(cvx_hamt_bench_insert, 100'000, (0, 100000),
     hamt_bench_insert,
 )
-CVXB_SUITE(cvx_hamt_bench_get, (1000, 400000, 800000, 1600000),
+CVXB_SUITE(cvx_hamt_bench_get, 100'000, (1000, 400000, 800000, 1600000),
     hamt_bench_get_hit,
     hamt_bench_get_miss,
 )
 
 CVXB_MAIN(HAMT,
     cvx_hamt_bench_insert,
-    cvx_hamt_bench_get
+    cvx_hamt_bench_get,
 )
 // clang-format on

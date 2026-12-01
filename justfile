@@ -12,6 +12,8 @@ setup:
 	bear -o build/compile_commands.json -- sh -c 'for f in cvx/templates/*.c; do {{cc}} {{cflags}} -DCVX_ENABLE_FALLBACK -fsyntax-only "$f"; done; true'
 	python3 cvx_generator.py --config tests/config.json --compiler {{cc}} --output build/tests/generated
 	bear -a -o build/compile_commands.json -- sh -c 'for f in tests/src/*.c; do {{cc}} {{cflags}} -I tests/include -I build/tests/generated/includes -fsyntax-only "$f"; done; true'
+	python3 cvx_generator.py --config benchmark/config.json --compiler {{cc}} --output build/benchmark/generated
+	bear -a -o build/compile_commands.json -- sh -c 'for f in benchmark/src/*.c; do {{cc}} {{cflags}} -I benchmark/include -I build/benchmark/generated/includes -fsyntax-only "$f"; done; true'
 
 valgrind-init:
 	docker build -t cvx-valgrind -f Dockerfile.valgrind .

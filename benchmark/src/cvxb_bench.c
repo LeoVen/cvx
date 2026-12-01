@@ -87,14 +87,15 @@ bool cvxb_stop(struct cvxb_bench *b)
     return false;
 }
 
-void cvxb_run(void (*fn)(struct cvxb_bench *), const char *name, const size_t *items, size_t count)
+void cvxb_run(void (*fn)(struct cvxb_bench *), const char *name, const size_t *items, size_t iters,
+              size_t count)
 {
     for (size_t i = 0; i < count; i++)
     {
         struct cvxb_bench b = {
             .name = name,
             .items = items[i],
-            .iters = CVXB_ITERS,
+            .iters = iters,
             .warmup = CVXB_WARMUP,
             .samples = CVXB_SAMPLES,
             .min = UINT64_MAX,
