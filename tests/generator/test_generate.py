@@ -29,6 +29,7 @@ def da(**overrides):
         "options": {},
         "out_dir": {"headers": ".", "sources": "."},
         "includes": [],
+        "alloc": None,
     }
     base.update(overrides)
     return base
@@ -71,6 +72,35 @@ class TestGenerateInstantiationIncludes(unittest.TestCase):
         _, header_out, _, _ = generator.generate_instantiation(da(includes=["a.h", "<stdint.h>", "b.h"]), COMPILER)
         ia, ib, ic = (header_out.index(s) for s in ('#include "a.h"', "#include <stdint.h>", '#include "b.h"'))
         self.assertTrue(ia < ib < ic)
+
+
+@unittest.skipUnless(COMPILER, "no C compiler found on PATH")
+class TestGenerateInstantiationAlloc(unittest.TestCase):
+    GC_ALLOC = {"includes": ["<gc.h>"], "malloc": "GC_MALLOC", "realloc": "GC_REALLOC", "free": "GC_FREE"}
+
+    def test_no_hooks_by_default(self):
+        _, header_out, _, source_out = generator.generate_instantiation(da(), COMPILER)
+        self.assertNotIn("#define cvx_", header_out)
+        self.assertNotIn("#define cvx_", source_out)
+
+    def test_hooks_are_defined_before_the_source_includes_its_header(self):
+        _, _, _, source_out = generator.generate_instantiation(da(alloc=self.GC_ALLOC), COMPILER)
+        self.assertTrue(
+            source_out.startswith(
+                "#include <gc.h>\n"
+                "#define cvx_malloc GC_MALLOC\n"
+                "#define cvx_realloc GC_REALLOC\n"
+                "#define cvx_free GC_FREE\n"
+                "\n"
+                '#include "my_array.h"\n'
+            ),
+            source_out[:200],
+        )
+
+    def test_header_does_not_change(self):
+        _, default_header, _, _ = generator.generate_instantiation(da(), COMPILER)
+        _, gc_header, _, _ = generator.generate_instantiation(da(alloc=self.GC_ALLOC), COMPILER)
+        self.assertEqual(default_header, gc_header)
 
 
 @unittest.skipUnless(COMPILER, "no C compiler found on PATH")

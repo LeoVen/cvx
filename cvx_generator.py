@@ -30,6 +30,7 @@ NAMES_H_PATH = Path(__file__).resolve().parent / "cvx" / "names.h"
 IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 DEFAULT_OUT_DIR = "."
 OUT_DIR_KINDS = ("headers", "sources")
+ALLOC_HOOKS = ("malloc", "realloc", "free")
 
 # based on names.h
 CASE_SNAKE = "snake_case"
@@ -287,6 +288,31 @@ def _validate_out_dir(out_dir, where):
     return dict(out_dir)
 
 
+def _validate_alloc(alloc, where):
+    """`alloc` names what the generated .c allocates with, e.g.
+    {"includes": ["<gc.h>"], "malloc": "GC_MALLOC", "realloc": "GC_REALLOC",
+    "free": "GC_FREE"}. None keeps the C standard allocator. All three hooks
+    are required, since a mismatched pair (GC_MALLOC with free) only fails at
+    runtime."""
+    if alloc is None:
+        return None
+    if not isinstance(alloc, dict):
+        _err(where, f"field 'alloc' must be an object, got {alloc!r}")
+
+    keys = (*ALLOC_HOOKS, "includes")
+    for key in alloc:
+        if key not in keys:
+            _err(where, f"alloc[{key!r}] is not a known key (choices: {keys})")
+    for hook in ALLOC_HOOKS:
+        name = alloc.get(hook)
+        if not isinstance(name, str) or not IDENTIFIER_RE.match(name):
+            _err(where, f"alloc[{hook!r}] must be a valid C identifier, got {name!r}")
+
+    result = {hook: alloc[hook] for hook in ALLOC_HOOKS}
+    result["includes"] = _validate_includes(alloc, f"{where}.alloc")
+    return result
+
+
 def _validate_hashtable_kind(result, where):
     """A hashtable with options.kind == "set" stores keys only (no
     value_type); == "map" (the default) stores key -> value_type, like
@@ -305,7 +331,9 @@ def _validate_hashtable_kind(result, where):
         )
 
 
-def validate_instantiation(instantiation, index, default_out_dir=DEFAULT_OUT_DIR):
+def validate_instantiation(
+    instantiation, index, default_out_dir=DEFAULT_OUT_DIR, default_alloc=None
+):
     where = f"instantiations[{index}]"
 
     if not isinstance(instantiation, dict):
@@ -331,6 +359,9 @@ def validate_instantiation(instantiation, index, default_out_dir=DEFAULT_OUT_DIR
     result["out_dir"] = _validate_out_dir(
         instantiation.get("out_dir", default_out_dir), where
     )
+    result["alloc"] = _validate_alloc(
+        instantiation.get("alloc", default_alloc), where
+    )
 
     if template == "hashtable":
         _validate_hashtable_kind(result, where)
@@ -349,8 +380,11 @@ def validate_config(raw_config):
     default_out_dir = raw_config.get("out_dir", DEFAULT_OUT_DIR)
     _validate_out_dir(default_out_dir, "config")
 
+    default_alloc = raw_config.get("alloc")
+    _validate_alloc(default_alloc, "config")
+
     return [
-        validate_instantiation(inst, i, default_out_dir)
+        validate_instantiation(inst, i, default_out_dir, default_alloc)
         for i, inst in enumerate(instantiations)
     ]
 
@@ -538,6 +572,20 @@ def _include_directive(header):
     return f'#include "{header}"'
 
 
+def _include_block(headers):
+    return "".join(f"{_include_directive(h)}\n" for h in headers)
+
+
+def _alloc_block(alloc):
+    """Emitted at the top of the generated .c only, before it includes its
+    own header (and with it cvx/core.h), so the hooks never leak into code
+    that includes the generated .h."""
+    if alloc is None:
+        return ""
+    defines = "".join(f"#define cvx_{hook} {alloc[hook]}\n" for hook in ALLOC_HOOKS)
+    return f"{_include_block(alloc['includes'])}{defines}\n"
+
+
 def _defines_for(inst):
     defines = [
         f"CVX_SNAME={inst['struct_name']}",
@@ -590,11 +638,11 @@ def generate_instantiation(inst, compiler, templates_dir=TEMPLATES_DIR):
     file_stem, header_filename, source_filename = file_names(inst)
 
     guard = f"{file_stem.upper()}_H"
-    includes_block = "".join(f"{_include_directive(h)}\n" for h in inst["includes"])
+    includes_block = _include_block(inst["includes"])
     header_out = f"#ifndef {guard}\n#define {guard}\n\n{includes_block}{header_out.strip()}\n\n#endif /* {guard} */\n"
 
     source_out = rewrite_self_include(source_out, template_name, header_filename)
-    source_out = source_out.strip() + "\n"
+    source_out = _alloc_block(inst["alloc"]) + source_out.strip() + "\n"
 
     return header_filename, header_out, source_filename, source_out
 

@@ -1,9 +1,5 @@
 cvx_generate(cvxt_generated ${CMAKE_CURRENT_SOURCE_DIR}/config.json)
 
-target_compile_definitions(cvxt_generated PRIVATE
-    cvx_malloc=cvxt_malloc
-    cvx_realloc=cvxt_realloc
-)
 target_link_libraries(cvxt_generated PRIVATE cvxt)
 
 add_library(cvxt STATIC

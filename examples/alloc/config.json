@@ -1,0 +1,38 @@
+{
+  "out_dir": {
+    "headers": "includes",
+    "sources": "src"
+  },
+  "instantiations": [
+    {
+      "template": "dynamic_array",
+      "value_type": "char *",
+      "struct_name": "WordList",
+      "prefix": "wl",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "word_list"
+    },
+    {
+      "template": "dynamic_array",
+      "value_type": "char *",
+      "struct_name": "GcWordList",
+      "prefix": "gwl",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "gc_word_list",
+      "alloc": {
+        "includes": [
+          "<gc.h>"
+        ],
+        "malloc": "GC_MALLOC",
+        "realloc": "GC_REALLOC",
+        "free": "GC_FREE"
+      }
+    }
+  ]
+}

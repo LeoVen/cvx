@@ -1,3 +1,5 @@
+mod examples "examples"
+
 cc := "gcc"
 cflags := "-I . -Wall -Wextra -Wpedantic -ggdb -fsanitize=address,undefined -std=c2x"
 # must match the compiler: Apple clang needs llvm-cov, gcc needs its own gcov
@@ -12,11 +14,13 @@ setup:
 	bear -o build/compile_commands.json -- sh -c 'for f in cvx/templates/*.c; do {{cc}} {{cflags}} -DCVX_ENABLE_FALLBACK -fsyntax-only "$f"; done; true'
 	python3 cvx_generator.py --config tests/config.json --compiler {{cc}} --output build/tests/generated
 	bear -a -o build/compile_commands.json -- sh -c 'for f in tests/src/*.c; do {{cc}} {{cflags}} -I tests/include -I build/tests/generated/includes -fsyntax-only "$f"; done; true'
+	python3 cvx_generator.py --config examples/alloc/config.json --compiler {{cc}} --output build/examples/generated
+	bear -a -o build/compile_commands.json -- sh -c 'for f in examples/alloc/*.c; do {{cc}} {{cflags}} -I examples/alloc -I build/examples/generated/includes -fsyntax-only "$f"; done; true'
 
 valgrind-init:
 	docker build -t cvx-valgrind -f Dockerfile.valgrind .
 
-valgrind_build := "cmake -S . -B cmake-valgrind -DCVX_SANITIZE=OFF -DCVX_COVERAGE=OFF -DCMAKE_BUILD_TYPE=Debug && cmake --build cmake-valgrind"
+valgrind_build := "cmake -S . -B cmake-valgrind -DCVX_SANITIZE=OFF -DCVX_COVERAGE=OFF -DCVX_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Debug && cmake --build cmake-valgrind"
 valgrind_run := "valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1"
 
 # build the tests and run one of them under valgrind, e.g.: just valgrind hamt_tests

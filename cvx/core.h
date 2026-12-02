@@ -18,14 +18,12 @@
 #define CVX_VTAB_BOOL(name, T) bool (*name)(T const *)
 #define CVX_VTAB_COMBINE(name, T) T (*name)(T const *, T const *)
 
-#ifndef cvx_malloc
+#if !defined(cvx_malloc) && !defined(cvx_realloc) && !defined(cvx_free)
 #define cvx_malloc malloc
-#endif
-#ifndef cvx_realloc
 #define cvx_realloc realloc
-#endif
-#ifndef cvx_free
 #define cvx_free free
+#elif !defined(cvx_malloc) || !defined(cvx_realloc) || !defined(cvx_free)
+#error "cvx_malloc, cvx_realloc and cvx_free must be defined together"
 #endif
 
 // TODO: move to integers so I can check this at preprocessor time

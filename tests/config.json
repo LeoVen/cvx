@@ -3,6 +3,14 @@
     "headers": "includes",
     "sources": "src"
   },
+  "alloc": {
+    "includes": [
+      "cvxt_alloc.h"
+    ],
+    "malloc": "cvxt_malloc",
+    "realloc": "cvxt_realloc",
+    "free": "free"
+  },
   "instantiations": [
     {
       "template": "dynamic_array",
@@ -13,10 +21,7 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "dynamic_array",
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      "file_name": "dynamic_array"
     },
     {
       "template": "circular_buffer",
@@ -27,10 +32,7 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "circular_buffer",
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      "file_name": "circular_buffer"
     },
     {
       "template": "linked_list",
@@ -44,10 +46,7 @@
       "file_name": "singly_linked_list",
       "options": {
         "node": "single"
-      },
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      }
     },
     {
       "template": "linked_list",
@@ -61,10 +60,7 @@
       "file_name": "doubly_linked_list",
       "options": {
         "node": "double"
-      },
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      }
     },
     {
       "template": "binary_heap",
@@ -75,10 +71,7 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "binary_heap",
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      "file_name": "binary_heap"
     },
     {
       "template": "hashtable",
@@ -94,10 +87,7 @@
       "options": {
         "kind": "map",
         "collision": "separate_chaining"
-      },
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      }
     },
     {
       "template": "hashtable",
@@ -112,10 +102,7 @@
       "options": {
         "kind": "set",
         "collision": "open_addressing"
-      },
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      }
     },
     {
       "template": "hamt",
@@ -127,10 +114,7 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "hamt",
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      "file_name": "hamt"
     },
     {
       "template": "segment_tree",
@@ -141,10 +125,7 @@
         "function": "snake_case",
         "struct": "PascalCase"
       },
-      "file_name": "segment_tree",
-      "includes": [
-        "cvxt_alloc.h"
-      ]
+      "file_name": "segment_tree"
     }
   ]
 }

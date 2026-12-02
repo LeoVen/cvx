@@ -5,6 +5,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         valgrind \
         python3 \
         cmake \
+        libgc-dev \
+        pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /cvx

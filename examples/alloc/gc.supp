@@ -1,0 +1,15 @@
+{
+   bdwgc-conservative-scan-cond
+   Memcheck:Cond
+   obj:*libgc*
+}
+{
+   bdwgc-conservative-scan-value8
+   Memcheck:Value8
+   obj:*libgc*
+}
+{
+   bdwgc-conservative-scan-addr8
+   Memcheck:Addr8
+   obj:*libgc*
+}

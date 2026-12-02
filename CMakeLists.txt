@@ -28,3 +28,8 @@ endif()
 include(cmake/cvx.cmake)
 add_subdirectory(tests)
 
+option(CVX_EXAMPLES "Build the examples" OFF)
+if(CVX_EXAMPLES)
+    add_subdirectory(examples/alloc)
+endif()
+

@@ -17,6 +17,10 @@
     "out_dir": {
       "$ref": "#/$defs/out_dir",
       "description": "Default out_dir for every instantiation that doesn't set its own."
+    },
+    "alloc": {
+      "$ref": "#/$defs/alloc",
+      "description": "Default alloc for every instantiation that doesn't set its own."
     }
   },
   "$defs": {
@@ -130,6 +134,10 @@
           },
           "default": [],
           "description": "Header paths to #include at the top of the generated .h, before value_type/key_type are used. Required whenever value_type/key_type is anything the generator doesn't already know about (a struct tag, a typedef'd fixed-size-array wrapper, a typedef'd function pointer, ...) -- the generated .c is its own translation unit and only #includes its own generated .h, so without this the type has to happen to already be visible via the consumer's own include order, which is fragile. An entry wrapped in angle brackets (\"<stdint.h>\") is emitted as a system include; anything else is quoted as a local path."
+        },
+        "alloc": {
+          "$ref": "#/$defs/alloc",
+          "description": "Overrides the top-level alloc; null goes back to the C standard allocator."
         }
       }
     },
@@ -157,6 +165,49 @@
         }
       ],
       "default": "."
+    },
+    "alloc": {
+      "description": "Allocator hooks for the generated .c, e.g. {\"includes\": [\"<gc.h>\"], \"malloc\": \"GC_MALLOC\", \"realloc\": \"GC_REALLOC\", \"free\": \"GC_FREE\"}. The includes and hook definitions are written at the top of the generated .c only, never the .h. All three hooks are required. null keeps the C standard allocator.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "malloc",
+            "realloc",
+            "free"
+          ],
+          "properties": {
+            "includes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "default": [],
+              "description": "Headers declaring the hooks. An entry wrapped in angle brackets (\"<gc.h>\") is emitted as a system include; anything else is quoted as a local path."
+            },
+            "malloc": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "Function or macro used in place of malloc."
+            },
+            "realloc": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "Function or macro used in place of realloc."
+            },
+            "free": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "description": "Function or macro used in place of free."
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   }
 }

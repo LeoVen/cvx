@@ -92,6 +92,7 @@ Each entry in `instantiations` generates one `.h`/`.c` pair. The full schema is 
 | `options` | depends | Template-specific choices, see [Templates](#templates) |
 | `includes` | no | Headers to include at the top of the generated `.h`, needed for any non-builtin type. `"<stdint.h>"` is emitted as a system include, anything else as a quoted path |
 | `out_dir` | no | Output directory, see [Output directories](#output-directories). Defaults to the top-level `out_dir`, or `.` |
+| `alloc` | no | Allocator hooks, see [Custom allocators](#custom-allocators). Defaults to the top-level `alloc`, or the C standard allocator |
 
 ### Output directories
 
@@ -108,6 +109,32 @@ Each entry in `instantiations` generates one `.h`/`.c` pair. The full schema is 
 ```
 
 The top-level `out_dir` is the default for every instantiation, and an instantiation's own `out_dir` replaces it. Folders are resolved relative to the config file, or to `--output` when given. The generated `.c` includes its header by file name only, so when headers and sources are split, add the headers folder to the compiler's include path (e.g. `-I include`).
+
+### Custom allocators
+
+Containers allocate through three hooks, `cvx_malloc`, `cvx_realloc` and `cvx_free`, which default to `malloc`, `realloc` and `free`. `alloc` replaces them for an instantiation:
+
+```json
+{
+  "alloc": { "includes": ["my_alloc.h"], "malloc": "my_malloc", "realloc": "my_realloc", "free": "my_free" },
+  "instantiations": [
+    { "template": "dynamic_array", "value_type": "int", "struct_name": "int_array", "prefix": "ia" },
+    { "template": "dynamic_array", "value_type": "char", "struct_name": "char_array", "prefix": "ca", "alloc": null }
+  ]
+}
+```
+
+`malloc`, `realloc` and `free` are required and must be function or macro names. `includes` lists the headers that declare them. The generator writes the includes and the hook definitions at the top of the generated source file only, so the generated headers are the same whatever the allocator, and instantiations with different allocators can be used together in the same file. Like `out_dir`, the top-level `alloc` is the default for every instantiation. An instantiation's own `alloc` replaces it, and `"alloc": null` goes back to the C standard allocator. [examples/alloc](examples/alloc) mixes [bdwgc](https://github.com/bdwgc/bdwgc) with `malloc` this way.
+
+The hooks are called exactly like the functions they replace, so they must behave like them:
+
+- `cvx_malloc(size)` returns memory aligned for any type, or `NULL` on failure.
+- `cvx_realloc(ptr, size)` accepts `NULL` for `ptr`. On failure it returns `NULL` and leaves `ptr` valid, since the container keeps using it.
+- `cvx_free(ptr)` accepts `NULL`.
+
+Failures are reported as `CVX_FLAG_ALLOC`, see [Error handling](#error-handling).
+
+Instead of `alloc`, the hooks can also be defined when compiling the generated `.c`, for example with `-Dcvx_malloc=my_malloc`. Define all three, or `cvx/core.h` stops with an error.
 
 ---
 

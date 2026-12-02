@@ -278,5 +278,64 @@ class TestOutDir(unittest.TestCase):
             generator.validate_config({"out_dir": ["include"], "instantiations": [da()]})
 
 
+GC_ALLOC = {"includes": ["<gc.h>"], "malloc": "GC_MALLOC", "realloc": "GC_REALLOC", "free": "GC_FREE"}
+
+
+class TestAlloc(unittest.TestCase):
+    def test_defaults_to_none(self):
+        result = generator.validate_config({"instantiations": [da()]})
+        self.assertIsNone(result[0]["alloc"])
+
+    def test_accepts_all_three_hooks(self):
+        result = generator.validate_config({"instantiations": [da(alloc=GC_ALLOC)]})
+        self.assertEqual(result[0]["alloc"], GC_ALLOC)
+
+    def test_includes_defaults_to_empty_list(self):
+        alloc = {"malloc": "my_malloc", "realloc": "my_realloc", "free": "my_free"}
+        result = generator.validate_config({"instantiations": [da(alloc=alloc)]})
+        self.assertEqual(result[0]["alloc"], {**alloc, "includes": []})
+
+    def test_global_alloc_is_the_default(self):
+        result = generator.validate_config({"alloc": GC_ALLOC, "instantiations": [da(), ht()]})
+        for inst in result:
+            self.assertEqual(inst["alloc"], GC_ALLOC)
+
+    def test_instance_alloc_overrides_global(self):
+        alloc = {"malloc": "my_malloc", "realloc": "my_realloc", "free": "my_free"}
+        result = generator.validate_config({"alloc": GC_ALLOC, "instantiations": [da(alloc=alloc), ht()]})
+        self.assertEqual(result[0]["alloc"]["malloc"], "my_malloc")
+        self.assertEqual(result[1]["alloc"], GC_ALLOC)
+
+    def test_instance_null_opts_out_of_global(self):
+        result = generator.validate_config({"alloc": GC_ALLOC, "instantiations": [da(alloc=None)]})
+        self.assertIsNone(result[0]["alloc"])
+
+    def test_rejects_missing_hook(self):
+        for hook in generator.ALLOC_HOOKS:
+            alloc = {k: v for k, v in GC_ALLOC.items() if k != hook}
+            with self.subTest(hook=hook), self.assertRaises(generator.ConfigError):
+                generator.validate_config({"instantiations": [da(alloc=alloc)]})
+
+    def test_rejects_hook_that_is_not_an_identifier(self):
+        with self.assertRaises(generator.ConfigError):
+            generator.validate_config({"instantiations": [da(alloc={**GC_ALLOC, "free": "free(ptr)"})]})
+
+    def test_rejects_unknown_key(self):
+        with self.assertRaises(generator.ConfigError):
+            generator.validate_config({"instantiations": [da(alloc={**GC_ALLOC, "calloc": "GC_MALLOC"})]})
+
+    def test_rejects_non_object(self):
+        with self.assertRaises(generator.ConfigError):
+            generator.validate_config({"instantiations": [da(alloc="GC_MALLOC")]})
+
+    def test_rejects_non_list_includes(self):
+        with self.assertRaises(generator.ConfigError):
+            generator.validate_config({"instantiations": [da(alloc={**GC_ALLOC, "includes": "<gc.h>"})]})
+
+    def test_rejects_invalid_global_alloc(self):
+        with self.assertRaises(generator.ConfigError):
+            generator.validate_config({"alloc": {"malloc": "GC_MALLOC"}, "instantiations": [da()]})
+
+
 if __name__ == "__main__":
     unittest.main()

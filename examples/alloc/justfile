@@ -1,0 +1,16 @@
+set working-directory := "../.."
+
+valgrind_run := "valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --error-exitcode=1"
+alloc_example := "cmake -S . -B cmake-valgrind -DCVX_SANITIZE=OFF -DCVX_COVERAGE=OFF -DCVX_EXAMPLES=ON -DCMAKE_BUILD_TYPE=Debug && cmake --build cmake-valgrind --target alloc_example && " + valgrind_run + " --suppressions=examples/alloc/gc.supp cmake-valgrind/examples/alloc/alloc_example"
+
+[linux]
+run:
+	{{alloc_example}}
+
+[macos]
+run: valgrind-init
+	docker run --rm -v "$(pwd):/cvx" cvx-valgrind sh -c "{{alloc_example}}"
+
+valgrind-init:
+	docker build -t cvx-valgrind -f Dockerfile.valgrind .
+
