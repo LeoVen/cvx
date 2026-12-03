@@ -33,6 +33,25 @@
         "realloc": "GC_REALLOC",
         "free": "GC_FREE"
       }
+    },
+    {
+      "template": "dynamic_array",
+      "value_type": "char *",
+      "struct_name": "ArenaWordList",
+      "prefix": "awl",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "arena_word_list",
+      "alloc": {
+        "includes": [
+          "arena.h"
+        ],
+        "malloc": "arena_malloc",
+        "realloc": "arena_realloc",
+        "free": "arena_free"
+      }
     }
   ]
 }
