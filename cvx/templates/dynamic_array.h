@@ -27,7 +27,7 @@
 
 #include "cvx/core.h"
 #include "cvx/flags.h"
-#include "cvx/names.h"
+#include "cvx/names.h" // IWYU pragma: keep
 
 #define FUNC(X) CVX_(CVX_PFX, NAME##X)
 #define VTAB_V CVX_(CVX_SNAME, NAME##_vtabv)
