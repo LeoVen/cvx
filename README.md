@@ -258,38 +258,33 @@ if (flag != CVX_FLAG_OK)
 
 Required tooling
 
+- [just](https://github.com/casey/just)
 - python3 (3.10+)
 - gcc or clang
+- cmake (3.21+)
 - clang-format
 - valgrind
-  - If you are not on linux, you can use the provided Dockerfile (you'll need docker)
+  - If you are not on linux, `just valgrind` runs it inside the provided Dockerfile (you'll need docker)
 - gcovr
   - `pip3 install gcovr`
-- watchexec
-  - `brew install watchexec`
-  - `cargo install watchexec`
 - doxygen
 - bear
   - `brew install bear`
 
 ## Running stuff
 
-The project uses [`just`](https://github.com/casey/just) as a command runner and [`watchexec`](https://github.com/watchexec/watchexec) for live reloading.
+The project uses [`just`](https://github.com/casey/just) as a command runner.
 
 ```sh
-# Run and watch a top-level .c file (e.g. main.c -> ./bin/main)
-just watch main
-
-# Auto-format all .c and .h files with clang-format
+# Auto-format the .c and .h files in cvx/ and tests/ with clang-format
 just format
 
-# Generate the containers described by a config
-just cvx-generate gcc tests/config.json
-
-# Write build/compile_commands.json so clangd understands the templates
+# Write build/compile_commands.json so clangd understands the templates,
+# the tests and the examples
 just setup
 
-# Generate docs/config.json and build the Doxygen docs into docs/output
+# Generate the containers in docs/config.json into docs/includes and docs/src,
+# then build the Doxygen docs into docs/output
 just docs
 ```
 
@@ -297,17 +292,17 @@ just docs
 
 ## Testing
 
-```sh
-just cvx-test
-```
-
-This runs the generator's unit tests in `tests/generator/`. The end-to-end test generates `tests/generator/e2e/config.json`, compiles the output together with `tests/generator/e2e/smoke.c` and runs it, so it needs `gcc`, `clang` or `cc` on `PATH`.
-
-The containers themselves are tested by `tests/tests.c`, against the code generated from `tests/config.json` into `tests/includes/` and `tests/src/`:
+The container tests live in `tests/src/<template>_tests.c`. CMake generates the containers described by `tests/config.json` into `cmake-build/tests/generated/`, builds one executable per test file and registers it with ctest.
 
 ```sh
+# build with ASan and UBSan and run every test
 just test
 
-# same tests, with an HTML coverage report of the generated code in coverage/index.html
+# same tests, with an HTML coverage report of the generated code in cmake-cov/coverage.html
 just coverage
+
+# build without sanitizers and run one test executable under valgrind
+just valgrind dynamic_array_tests
 ```
+
+On macOS valgrind does not run natively, so `just valgrind` builds the `cvx-valgrind` image from `Dockerfile.valgrind` and runs the test inside it.
