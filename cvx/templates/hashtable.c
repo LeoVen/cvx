@@ -192,7 +192,7 @@ enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
         return CVX_FLAG_VTAB;
 
     if (self->count == 0)
-        return CVX_FLAG_EMPTY;
+        return CVX_FLAG_NOT_FOUND;
 
     enum cvx_flags flag = FUNC(__remove)(self, key, out);
     if (flag == CVX_FLAG_OK)
@@ -207,7 +207,7 @@ enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key)
         return CVX_FLAG_VTAB;
 
     if (self->count == 0)
-        return CVX_FLAG_EMPTY;
+        return CVX_FLAG_NOT_FOUND;
 
     enum cvx_flags flag = FUNC(__remove)(self, key);
     if (flag == CVX_FLAG_OK)

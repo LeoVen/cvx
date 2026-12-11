@@ -196,7 +196,6 @@ enum cvx_flags FUNC(_upsert)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL val, C
  *
  * Error Handling
  * - CVX_FLAG_VTAB: if vtabk, vtabk->hash, or vtabk->comp is not set
- * - CVX_FLAG_EMPTY: if the HAMT is empty
  * - CVX_FLAG_NOT_FOUND: if key is absent
  */
 enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out);
@@ -211,7 +210,6 @@ enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out);
  *
  * Error Handling
  * - CVX_FLAG_VTAB: if vtabk, vtabk->hash, or vtabk->comp is not set
- * - CVX_FLAG_EMPTY: if the HAMT is empty
  * - CVX_FLAG_NOT_FOUND: if key is absent
  **/
 enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out);

@@ -317,7 +317,7 @@ static void hamt_tests_remove_empty(struct cvxt_test *t)
     struct HAMT hamt;
     CVXTEST(t, hamt_init(&hamt, &int_vtabk, NULL) == CVX_FLAG_OK);
 
-    CVXTEST(t, hamt_remove(&hamt, NULL, NULL) == CVX_FLAG_EMPTY);
+    CVXTEST(t, hamt_remove(&hamt, NULL, NULL) == CVX_FLAG_NOT_FOUND);
 
     hamt_drop(&hamt);
 }
@@ -333,7 +333,7 @@ static void hamt_tests_remove_single(struct cvxt_test *t)
     CVXTEST(t, cvxt_int(out) == 20);
     CVXTEST(t, hamt.count == 0);
     CVXTEST(t, hamt.root == NULL);
-    CVXTEST(t, hamt_remove(&hamt, cvxt_void(10), NULL) == CVX_FLAG_EMPTY);
+    CVXTEST(t, hamt_remove(&hamt, cvxt_void(10), NULL) == CVX_FLAG_NOT_FOUND);
 
     // Usable again after becoming empty
     CVXTEST(t, hamt_insert(&hamt, cvxt_void(10), cvxt_void(30)) == CVX_FLAG_OK);
@@ -532,11 +532,11 @@ static void hamt_test_get_empty(struct cvxt_test *t)
     CVXTEST(t, hamt_init(&hamt, &int_vtabk, NULL) == CVX_FLAG_OK);
 
     void *out = cvxt_void(1);
-    CVXTEST(t, hamt_get(&hamt, cvxt_void(10), &out) == CVX_FLAG_EMPTY);
+    CVXTEST(t, hamt_get(&hamt, cvxt_void(10), &out) == CVX_FLAG_NOT_FOUND);
     CVXTEST(t, out == cvxt_void(1));
 
     hamt.count = 1;
-    CVXTEST(t, hamt_get(&hamt, cvxt_void(10), &out) == CVX_FLAG_EMPTY);
+    CVXTEST(t, hamt_get(&hamt, cvxt_void(10), &out) == CVX_FLAG_NOT_FOUND);
     CVXTEST(t, out == cvxt_void(1));
 
     hamt.count = 0;

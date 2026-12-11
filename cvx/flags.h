@@ -3,7 +3,19 @@
 
 #include "core.h"
 
-/** @brief Status codes returned by cvx operations. */
+/**
+ * @brief Status codes for error handling.
+ *
+ * See also `cvx_flags_description` and `cvx_flags_str`.
+ *
+ * ## One flag per outcome
+ *
+ * | Element chosen by | Flag when it doesn't exist | Examples                    |
+ * |-------------------|----------------------------|-----------------------------|
+ * | a key or value    | CVX_FLAG_NOT_FOUND         | _get, _find, _remove        |
+ * | an index          | CVX_FLAG_RANGE             | _get(i), _pop(i), _replace  |
+ * | nothing (any)     | CVX_FLAG_EMPTY             | _front, _back, _peek        |
+ */
 enum CVX_NODISCARD cvx_flags
 { // clang-format off
     CVX_FLAG_OK        =  0, //!< No errors

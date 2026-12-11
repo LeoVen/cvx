@@ -139,9 +139,6 @@ enum cvx_flags FUNC(_push)(struct CVX_SNAME *self, size_t index, CVX_VAL item)
 
 enum cvx_flags FUNC(_pop)(struct CVX_SNAME *self, size_t index, CVX_VAL *out)
 {
-    if (self->count == 0)
-        return CVX_FLAG_EMPTY;
-
     if (index >= self->count)
         return CVX_FLAG_RANGE;
 
@@ -298,8 +295,6 @@ enum cvx_flags FUNC(_prepend)(struct CVX_SNAME *self, struct CVX_SNAME *src)
 enum cvx_flags FUNC(_replace)(struct CVX_SNAME *self, size_t index, CVX_VAL new_value,
                               CVX_VAL *old_out)
 {
-    if (self->count == 0)
-        return CVX_FLAG_EMPTY;
     if (index >= self->count)
         return CVX_FLAG_RANGE;
 

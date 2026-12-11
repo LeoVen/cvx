@@ -203,7 +203,6 @@ enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, size_t index, CVX_VAL *out);
  * Otherwise ownership of it moves to the caller.
  *
  * Error Handling
- * - CVX_FLAG_EMPTY: if the list is empty
  * - CVX_FLAG_RANGE: if index is greater than or equal to count
  **/
 enum cvx_flags FUNC(_replace)(struct CVX_SNAME *self, size_t index, CVX_VAL new_value,
@@ -233,7 +232,6 @@ enum cvx_flags FUNC(_push)(struct CVX_SNAME *self, size_t index, CVX_VAL item);
  * Otherwise ownership of it moves to the caller.
  *
  * Error Handling
- * - CVX_FLAG_EMPTY: if the list is empty
  * - CVX_FLAG_RANGE: if index is greater than or equal to count
  **/
 enum cvx_flags FUNC(_pop)(struct CVX_SNAME *self, size_t index, CVX_VAL *out);

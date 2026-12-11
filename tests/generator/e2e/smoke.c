@@ -98,7 +98,7 @@ static void test_dynamic_array(void)
 
     ia_drop(&sub);
     ia_drop(&arr);
-    assert(ia_pop(&arr, 0, &out) == CVX_FLAG_EMPTY);
+    assert(ia_pop(&arr, 0, &out) == CVX_FLAG_RANGE);
 
     printf("dynamic_array: OK\n");
 }
@@ -449,8 +449,8 @@ static void idl_check(struct int_dlist *list, const int *expected, size_t count)
         assert(PASTE(PFX, _empty)(&list)); \
         assert(PASTE(PFX, _front)(&list, &out) == CVX_FLAG_EMPTY); \
         assert(PASTE(PFX, _back)(&list, &out) == CVX_FLAG_EMPTY); \
-        assert(PASTE(PFX, _pop)(&list, 0, &out) == CVX_FLAG_EMPTY); \
-        assert(PASTE(PFX, _replace)(&list, 0, 1, NULL) == CVX_FLAG_EMPTY); \
+        assert(PASTE(PFX, _pop)(&list, 0, &out) == CVX_FLAG_RANGE); \
+        assert(PASTE(PFX, _replace)(&list, 0, 1, NULL) == CVX_FLAG_RANGE); \
         assert(PASTE(PFX, _get)(&list, 0, &out) == CVX_FLAG_RANGE); \
 \
         assert(PASTE(PFX, _push)(&list, 0, 2) == CVX_FLAG_OK); \

@@ -203,7 +203,7 @@ static void dynamic_array_pop(struct cvxt_test *t)
 
     // empty
     CVXTEST(t, da_init(&arr, NULL, 0) == CVX_FLAG_OK);
-    CVXTEST(t, da_pop(&arr, 0, NULL) == CVX_FLAG_EMPTY);
+    CVXTEST(t, da_pop(&arr, 0, NULL) == CVX_FLAG_RANGE);
     da_drop(&arr);
 
     // out of range

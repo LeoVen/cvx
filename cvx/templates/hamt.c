@@ -59,7 +59,7 @@ enum cvx_flags FUNC(_remove)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
         return CVX_FLAG_VTAB;
 
     if (FUNC(_empty)(self))
-        return CVX_FLAG_EMPTY;
+        return CVX_FLAG_NOT_FOUND;
 
     CVX_HAMT_HASH_T hash = (CVX_HAMT_HASH_T)self->vtabk->hash(&key);
 
@@ -163,7 +163,7 @@ enum cvx_flags FUNC(_get)(struct CVX_SNAME *self, CVX_KEY key, CVX_VAL *out)
         return CVX_FLAG_VTAB;
 
     if (FUNC(_empty)(self))
-        return CVX_FLAG_EMPTY;
+        return CVX_FLAG_NOT_FOUND;
 
     struct NODE *probe = self->root;
 
