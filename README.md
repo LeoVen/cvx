@@ -241,7 +241,7 @@ if (flag != CVX_FLAG_OK)
 | Flag | Value | Meaning |
 |---|---|---|
 | `CVX_FLAG_OK` | 0 | No error |
-| `CVX_FLAG_WRONG_TAG` | 1 | A container was passed to a function for a different type |
+| `CVX_FLAG_ERROR` | 1 | Generic or unknown error |
 | `CVX_FLAG_ALLOC` | 2 | A memory allocation failed |
 | `CVX_FLAG_EMPTY` | 3 | Operation requires elements but the container is empty |
 | `CVX_FLAG_FULL` | 4 | Container has reached capacity and does not resize |
@@ -249,8 +249,7 @@ if (flag != CVX_FLAG_OK)
 | `CVX_FLAG_NOT_FOUND` | 6 | Key or value not found |
 | `CVX_FLAG_INVALID` | 7 | Invalid argument or operation |
 | `CVX_FLAG_DUPLICATE` | 8 | Duplicate key or value |
-| `CVX_FLAG_ERROR` | 9 | Generic or unknown error |
-| `CVX_FLAG_VTAB` | 10 | A required vtab callback was not provided (e.g. `comp` for `sort`) |
+| `CVX_FLAG_VTAB` | 9 | A required vtab callback was not provided (e.g. `comp` for `sort`) |
 
 ---
 
