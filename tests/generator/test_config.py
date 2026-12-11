@@ -169,6 +169,27 @@ class TestValidateConfig(unittest.TestCase):
         with self.assertRaises(generator.ConfigError):
             generator.validate_config({"instantiations": [config]})
 
+    def test_skiplist_kind_defaults_to_map(self):
+        result = generator.validate_config({"instantiations": [ht(template="skiplist", options={})]})
+        self.assertEqual(result[0]["options"], {"kind": "map"})
+
+    def test_skiplist_kind_set_without_value_type_is_valid(self):
+        config = ht(template="skiplist", options={"kind": "set"})
+        del config["value_type"]
+        result = generator.validate_config({"instantiations": [config]})
+        self.assertIsNone(result[0]["value_type"])
+
+    def test_skiplist_kind_set_requires_no_value_type(self):
+        bad = ht(template="skiplist", options={"kind": "set"})
+        with self.assertRaises(generator.ConfigError):
+            generator.validate_config({"instantiations": [bad]})
+
+    def test_skiplist_kind_map_requires_value_type(self):
+        config = ht(template="skiplist", options={})
+        del config["value_type"]
+        with self.assertRaises(generator.ConfigError):
+            generator.validate_config({"instantiations": [config]})
+
     def test_unknown_template_errors(self):
         with self.assertRaises(generator.ConfigError):
             generator.validate_config({"instantiations": [da(template="avl_tree")]})

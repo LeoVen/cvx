@@ -15,10 +15,12 @@
 #include "generated/int_map_sc.h"
 #include "generated/int_ring.h"
 #include "generated/int_segtree.h"
+#include "generated/int_skipmap.h"
 #include "generated/int_slist.h"
 #include "generated/str_heap.h"
 #include "generated/str_list.h"
 #include "generated/str_ring.h"
+#include "generated/str_skipset.h"
 #include "generated/uint_segtree.h"
 #include "types.h"
 
@@ -694,7 +696,7 @@ static void test_binary_heap(void)
     assert(ih_replace(&heap, 1, &out) == CVX_FLAG_EMPTY);
     assert(ih_push_pop(&heap, 7, &out) == CVX_FLAG_OK && out == 7);
     assert(ih_empty(&heap));
-    assert(ih_clear(&heap) == CVX_FLAG_OK);
+    ih_clear(&heap);
     assert(ih_shrink(&heap) == CVX_FLAG_OK);
 
     unsigned seed = 42;
@@ -771,7 +773,7 @@ static void test_binary_heap(void)
     ih_pop_all_descending(&clone, 22);
 
     size_t capacity = ih_capacity(&heap);
-    assert(ih_clear(&heap) == CVX_FLAG_OK);
+    ih_clear(&heap);
     assert(ih_empty(&heap) && ih_capacity(&heap) == capacity);
     assert(ih_reserve(&heap, 500) == CVX_FLAG_OK && ih_capacity(&heap) == 500);
     assert(ih_reserve(&heap, 10) == CVX_FLAG_OK && ih_capacity(&heap) == 500);
@@ -826,7 +828,7 @@ static void test_binary_heap_of_owned_strings(void)
     shDrop(&built);
     assert(str_drops == drops + 3);
     assert(shPeek(&heap, &out) == CVX_FLAG_OK && strcmp(out, "y") == 0);
-    assert(shClear(&heap) == CVX_FLAG_OK); // drops "a", "b", "x", "y"
+    shClear(&heap); // drops "a", "b", "x", "y"
     assert(str_drops == drops + 7);
 
     shDrop(&heap);
@@ -1019,6 +1021,21 @@ static void test_segment_tree_gcd(void)
     printf("segment_tree<unsigned> (gcd): OK\n");
 }
 
+// Only the vtab checks for now: they fail before _init allocates, so nothing
+// needs _drop yet.
+static void test_skiplist_init_validation(void)
+{
+    struct int_skipmap map;
+    struct int_skipmap_vtabk map_no_comp = { 0 };
+    assert(ism_init(&map, NULL, NULL, 1) == CVX_FLAG_VTAB);
+    assert(ism_init(&map, &map_no_comp, NULL, 1) == CVX_FLAG_VTAB);
+
+    struct StrSkipSet set;
+    struct StrSkipSetVtabK set_no_comp = { 0 };
+    assert(sssInit(&set, NULL, 1) == CVX_FLAG_VTAB);
+    assert(sssInit(&set, &set_no_comp, 1) == CVX_FLAG_VTAB);
+}
+
 int main(void)
 {
     test_dynamic_array();
@@ -1038,6 +1055,7 @@ int main(void)
     test_binary_heap_of_owned_strings();
     test_segment_tree();
     test_segment_tree_gcd();
+    test_skiplist_init_validation();
     printf("all cvx smoke tests passed\n");
     return 0;
 }

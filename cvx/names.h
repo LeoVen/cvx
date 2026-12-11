@@ -5,6 +5,7 @@
 
 #define NAME_entry Entry
 #define NAME_internal Internal
+#define NAME_iter Iter
 #define NAME_node Node
 #define NAME_vtabk VtabK
 #define NAME_vtabv VtabV
@@ -13,6 +14,7 @@
 
 #define NAME_entry entry
 #define NAME_internal internal
+#define NAME_iter iter
 #define NAME_node node
 #define NAME_vtabk vtabK
 #define NAME_vtabv vtabV
@@ -21,6 +23,7 @@
 
 #define NAME_entry _entry
 #define NAME_internal _internal
+#define NAME_iter _iter
 #define NAME_node _node
 #define NAME_vtabk _vtabk
 #define NAME_vtabv _vtabv
@@ -52,9 +55,18 @@
 #define NAME_insert Insert
 #define NAME_insert_after InsertAfter
 #define NAME_insert_before InsertBefore
+#define NAME_insert_copy InsertCopy
 #define NAME_is_linearized IsLinearized
+#define NAME_iter_back IterBack
+#define NAME_iter_front IterFront
+#define NAME_iter_key IterKey
+#define NAME_iter_next IterNext
+#define NAME_iter_prev IterPrev
+#define NAME_iter_remove IterRemove
+#define NAME_iter_val IterVal
 #define NAME_linearize Linearize
 #define NAME_load Load
+#define NAME_lower_bound LowerBound
 #define NAME_max_right MaxRight
 #define NAME_merge Merge
 #define NAME_min_left MinLeft
@@ -71,6 +83,7 @@
 #define NAME_remove Remove
 #define NAME_remove_after RemoveAfter
 #define NAME_replace Replace
+#define NAME_replace_copy ReplaceCopy
 #define NAME_reserve Reserve
 #define NAME_resize Resize
 #define NAME_reverse Reverse
@@ -80,11 +93,14 @@
 #define NAME_shrink Shrink
 #define NAME_sort Sort
 #define NAME_splice Splice
+#define NAME_steal Steal
 #define NAME_sublist Sublist
 #define NAME_swap Swap
 #define NAME_truncate Truncate
 #define NAME_update Update
+#define NAME_update_copy UpdateCopy
 #define NAME_upsert Upsert
+#define NAME_upsert_copy UpsertCopy
 
 #elif defined(CVX_FUNC_NAMES_CAMELCASE)
 
@@ -111,9 +127,18 @@
 #define NAME_insert insert
 #define NAME_insert_after insertAfter
 #define NAME_insert_before insertBefore
+#define NAME_insert_copy insertCopy
 #define NAME_is_linearized isLinearized
+#define NAME_iter_back iterBack
+#define NAME_iter_front iterFront
+#define NAME_iter_key iterKey
+#define NAME_iter_next iterNext
+#define NAME_iter_prev iterPrev
+#define NAME_iter_remove iterRemove
+#define NAME_iter_val iterVal
 #define NAME_linearize linearize
 #define NAME_load load
+#define NAME_lower_bound lowerBound
 #define NAME_max_right maxRight
 #define NAME_merge merge
 #define NAME_min_left minLeft
@@ -130,6 +155,7 @@
 #define NAME_remove remove
 #define NAME_remove_after removeAfter
 #define NAME_replace replace
+#define NAME_replace_copy replaceCopy
 #define NAME_reserve reserve
 #define NAME_resize resize
 #define NAME_reverse reverse
@@ -139,11 +165,14 @@
 #define NAME_shrink shrink
 #define NAME_sort sort
 #define NAME_splice splice
+#define NAME_steal steal
 #define NAME_sublist sublist
 #define NAME_swap swap
 #define NAME_truncate truncate
 #define NAME_update update
+#define NAME_update_copy updateCopy
 #define NAME_upsert upsert
+#define NAME_upsert_copy upsertCopy
 
 #else
 
@@ -170,9 +199,18 @@
 #define NAME_insert _insert
 #define NAME_insert_after _insert_after
 #define NAME_insert_before _insert_before
+#define NAME_insert_copy _insert_copy
 #define NAME_is_linearized _is_linearized
+#define NAME_iter_back _iter_back
+#define NAME_iter_front _iter_front
+#define NAME_iter_key _iter_key
+#define NAME_iter_next _iter_next
+#define NAME_iter_prev _iter_prev
+#define NAME_iter_remove _iter_remove
+#define NAME_iter_val _iter_val
 #define NAME_linearize _linearize
 #define NAME_load _load
+#define NAME_lower_bound _lower_bound
 #define NAME_max_right _max_right
 #define NAME_merge _merge
 #define NAME_min_left _min_left
@@ -189,6 +227,7 @@
 #define NAME_remove _remove
 #define NAME_remove_after _remove_after
 #define NAME_replace _replace
+#define NAME_replace_copy _replace_copy
 #define NAME_reserve _reserve
 #define NAME_resize _resize
 #define NAME_reverse _reverse
@@ -198,11 +237,14 @@
 #define NAME_shrink _shrink
 #define NAME_sort _sort
 #define NAME_splice _splice
+#define NAME_steal _steal
 #define NAME_sublist _sublist
 #define NAME_swap _swap
 #define NAME_truncate _truncate
 #define NAME_update _update
+#define NAME_update_copy _update_copy
 #define NAME_upsert _upsert
+#define NAME_upsert_copy _upsert_copy
 
 #endif
 

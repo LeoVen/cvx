@@ -109,6 +109,14 @@ class HashtableConfig(_InstantiationBase):
 
 
 @dataclasses.dataclass(kw_only=True)
+class SkiplistConfig(_InstantiationBase):
+    key_type: str = field_spec(type_expr=True)
+    # Required when options.kind == "map" (the default), forbidden when
+    # == "set" -- see _validate_kind.
+    value_type: str = field_spec(default=None, type_expr=True)
+
+
+@dataclasses.dataclass(kw_only=True)
 class HamtConfig(_InstantiationBase):
     key_type: str = field_spec(type_expr=True)
     value_type: str = field_spec(type_expr=True)
@@ -124,6 +132,7 @@ TEMPLATE_SCHEMAS = {
     "hashtable": HashtableConfig,
     "linked_list": LinkedListConfig,
     "segment_tree": SegmentTreeConfig,
+    "skiplist": SkiplistConfig,
 }
 
 TEMPLATE_OPTIONS = {
@@ -143,10 +152,17 @@ TEMPLATE_OPTIONS = {
             "set": "CVX_KIND_SET",
         },
     },
+    "skiplist": {
+        "kind": {
+            "map": "CVX_KIND_MAP",
+            "set": "CVX_KIND_SET",
+        },
+    },
 }
 
 TEMPLATE_OPTION_DEFAULTS = {
     "hashtable": {"kind": "map"},
+    "skiplist": {"kind": "map"},
 }
 
 
@@ -313,20 +329,20 @@ def _validate_alloc(alloc, where):
     return result
 
 
-def _validate_hashtable_kind(result, where):
-    """A hashtable with options.kind == "set" stores keys only (no
-    value_type); == "map" (the default) stores key -> value_type, like
-    before this axis existed."""
-    kind = result["options"]["kind"]
+def _validate_kind(result, where):
+    """A template with options.kind == "set" stores keys only (no
+    value_type); == "map" (the default) stores key -> value_type."""
+    template = result["template"]
+    kind = result["options"].get("kind")
     if kind == "map" and result["value_type"] is None:
         _err(
             where,
-            'hashtable with options["kind"] = "map" requires \'value_type\' to be set',
+            f'{template} with options["kind"] = "map" requires \'value_type\' to be set',
         )
     if kind == "set" and result["value_type"] is not None:
         _err(
             where,
-            'hashtable with options["kind"] = "set" must not set \'value_type\' '
+            f'{template} with options["kind"] = "set" must not set \'value_type\' '
             "-- a set has no values, only keys",
         )
 
@@ -363,8 +379,7 @@ def validate_instantiation(
         instantiation.get("alloc", default_alloc), where
     )
 
-    if template == "hashtable":
-        _validate_hashtable_kind(result, where)
+    _validate_kind(result, where)
 
     return result
 

@@ -49,17 +49,18 @@
             "linked_list",
             "binary_heap",
             "segment_tree",
+            "skiplist",
             "hamt",
             "hashtable"
           ]
         },
         "value_type": {
           "type": "string",
-          "description": "Required for every template except \"hashtable\", where it is required when options.kind is \"map\" (the default) and must be omitted when options.kind is \"set\". A C type expression, e.g. \"int\" or \"char *\"."
+          "description": "Required for every template except \"hashtable\" and \"skiplist\", where it is required when options.kind is \"map\" (the default) and must be omitted when options.kind is \"set\". A C type expression, e.g. \"int\" or \"char *\"."
         },
         "key_type": {
           "type": "string",
-          "description": "Required for \"hashtable\" and \"hamt\" only."
+          "description": "Required for \"hashtable\", \"skiplist\" and \"hamt\" only."
         },
         "struct_name": {
           "type": "string",
@@ -93,7 +94,7 @@
         },
         "options": {
           "type": "object",
-          "description": "Required key set depends on `template`: dynamic_array, circular_buffer, binary_heap, segment_tree and hamt use none; linked_list requires \"node\"; hashtable requires \"collision\" (no default) and accepts \"kind\" (defaults to \"map\").",
+          "description": "Required key set depends on `template`: dynamic_array, circular_buffer, binary_heap, segment_tree and hamt use none; linked_list requires \"node\"; hashtable requires \"collision\" (no default) and accepts \"kind\" (defaults to \"map\"); skiplist accepts \"kind\" (defaults to \"map\").",
           "properties": {
             "collision": {
               "type": "string",
@@ -110,7 +111,7 @@
                 "set"
               ],
               "default": "map",
-              "description": "hashtable only. \"map\" stores key_type -> value_type (value_type required); \"set\" stores key_type only (value_type must be omitted)."
+              "description": "hashtable and skiplist only. \"map\" stores key_type -> value_type (value_type required); \"set\" stores key_type only (value_type must be omitted)."
             },
             "node": {
               "type": "string",

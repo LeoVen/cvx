@@ -126,6 +126,35 @@
         "struct": "PascalCase"
       },
       "file_name": "segment_tree"
+    },
+    {
+      "template": "skiplist",
+      "key_type": "void *",
+      "value_type": "void *",
+      "struct_name": "SkipMap",
+      "prefix": "skm",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "skipmap",
+      "options": {
+        "kind": "map"
+      }
+    },
+    {
+      "template": "skiplist",
+      "key_type": "void *",
+      "struct_name": "SkipSet",
+      "prefix": "sks",
+      "case": {
+        "function": "snake_case",
+        "struct": "PascalCase"
+      },
+      "file_name": "skipset",
+      "options": {
+        "kind": "set"
+      }
     }
   ]
 }

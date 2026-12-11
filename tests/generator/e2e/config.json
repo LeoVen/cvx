@@ -176,6 +176,29 @@
       },
       "file_name": "uint_segtree",
       "out_dir": "generated"
+    },
+    {
+      "template": "skiplist",
+      "key_type": "int",
+      "value_type": "int",
+      "struct_name": "int_skipmap",
+      "prefix": "ism",
+      "out_dir": "generated"
+    },
+    {
+      "template": "skiplist",
+      "key_type": "char *",
+      "struct_name": "StrSkipSet",
+      "prefix": "sss",
+      "case": {
+        "function": "PascalCase",
+        "struct": "PascalCase"
+      },
+      "file_name": "str_skipset",
+      "options": {
+        "kind": "set"
+      },
+      "out_dir": "generated"
     }
   ]
 }

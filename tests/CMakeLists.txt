@@ -16,6 +16,7 @@ set(CVXT_TESTS
     hamt
     linked_list
     segment_tree
+    skiplist
 )
 
 foreach(ds IN LISTS CVXT_TESTS)

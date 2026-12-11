@@ -51,6 +51,8 @@ class TestGenerateEndToEnd(unittest.TestCase):
             str(generated_dir / "str_heap.c"),
             str(generated_dir / "int_segtree.c"),
             str(generated_dir / "uint_segtree.c"),
+            str(generated_dir / "int_skipmap.c"),
+            str(generated_dir / "str_skipset.c"),
         ]
         compile_result = subprocess.run(
             [
